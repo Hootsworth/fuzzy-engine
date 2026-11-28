@@ -137,7 +137,8 @@ export function updateNodeStatus(status) {
 
     const detailsEl = document.getElementById('display-net-details');
     if (detailsEl) {
-        detailsEl.textContent = `Nodes: ${status.peerCount} | IP: ${status.localIp}:${status.localPort}`;
+        const keyTag = status.fingerprint ? ` | Key: ${status.fingerprint.slice(0, 8)}` : '';
+        detailsEl.textContent = `Nodes: ${status.peerCount} | IP: ${status.localIp}:${status.localPort}${keyTag}`;
     }
 
     const feedRoomLabel = document.getElementById('feed-room-label');

@@ -39,7 +39,9 @@ export const state = {
         peerCount: 0,
         localIp: '',
         localPort: 0,
-        peers: []
+        peers: [],
+        fingerprint: '',
+        rejectedTamperedCount: 0
     },
 
     activeView: 'chat',
@@ -55,14 +57,26 @@ export const state = {
     hostCodeBuffer: DEFAULT_HOST_CODE,
     studentCodeBuffer: DEFAULT_STUDENT_CODE,
 
-    flDatasetKey: 'salary',
+    flDatasetKey: 'credit_fairness',
+    flAggregator: 'fedavg',
+    flAttackMode: 'honest',
+    flSkewProfile: 'iid',
+    flSpec: null,
     flLocalSamples: [],
+    flEvalSamples: [],
     flClientUpdates: {},
     flModel: {
-        params: { w: 0.1, b: 0.1 },
+        weights: [],
         round: 0,
         loss: null,
-        lossHistory: []
+        accuracy: null,
+        lossHistory: [],
+        accuracyHistory: [],
+        fairness: null,
+        privacy: { epsilon: 0, delta: 1e-5, status: 'Idle', rounds: 0 },
+        mia: null,
+        lastDiagnostics: [],
+        rejectedUsers: []
     },
 
     currentColor: '#1a1a1a',

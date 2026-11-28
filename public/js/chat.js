@@ -20,7 +20,7 @@ export function renderActiveChannel() {
     historyEl.appendChild(
         el('div', {
             className: 'chat-system-banner',
-            textContent: `Local LAN Mesh Active (${state.activeChannel} — Unencrypted Transport)`
+            textContent: `Ed25519-Signed LAN Mesh Active (${state.activeChannel})`
         })
     );
 

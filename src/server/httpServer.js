@@ -12,6 +12,7 @@ const {
 } = require('./config');
 const { createDiscoveryService } = require('./discovery');
 const { createMeshManager } = require('./mesh');
+const { createAuditLedger } = require('./ledger');
 
 function constantTimeTokenMatch(expected, candidate) {
     if (typeof candidate !== 'string' || candidate.length !== expected.length) {
@@ -60,6 +61,16 @@ async function createAppServer(options = {}) {
     let username = '';
 
     const localClients = new Set();
+    const ledger = createAuditLedger();
+
+    function appendAudit(type, actor, data) {
+        const entry = ledger.append({ type, actor, data });
+        sendToLocalClients({
+            type: 'AUDIT_ENTRY',
+            payload: entry
+        });
+        return entry;
+    }
 
     function getLocalInfo() {
         return {
@@ -91,11 +102,20 @@ async function createAppServer(options = {}) {
 
     const mesh = createMeshManager({
         getLocalInfo,
-        onPeerMessage: ({ eventType, payload }) => {
+        onPeerMessage: ({ eventType, payload, sender, verified, senderFingerprint }) => {
+            if (eventType === 'fl_update' || eventType === 'fl_global') {
+                appendAudit(`PEER_${eventType.toUpperCase()}`, sender || 'peer', {
+                    senderFingerprint,
+                    datasetKey: payload?.datasetKey,
+                    round: payload?.round
+                });
+            }
             sendToLocalClients({
                 type: 'RECV_MSG',
                 eventType,
-                payload
+                payload,
+                verified,
+                senderFingerprint
             });
         },
         onStatusChanged: () => {
@@ -153,6 +173,18 @@ async function createAppServer(options = {}) {
 
             case 'SEND_MSG':
                 mesh.broadcastLocalEvent(username, data.eventType, data.payload);
+                if (data.eventType === 'fl_update' || data.eventType === 'fl_global') {
+                    appendAudit(`LOCAL_${data.eventType.toUpperCase()}`, username || 'local', {
+                        datasetKey: data.payload?.datasetKey,
+                        round: data.payload?.round
+                    });
+                }
+                break;
+
+            case 'LOG_AUDIT':
+                if (data.entry && typeof data.entry === 'object') {
+                    appendAudit(data.entry.type || 'AUDIT', username || 'local', data.entry.data || {});
+                }
                 break;
 
             default:
@@ -192,6 +224,17 @@ async function createAppServer(options = {}) {
             }
         }
         res.json({ token: sessionToken });
+    });
+
+    app.get('/api/audit-ledger', (req, res) => {
+        const providedToken = req.get('X-Pixels-Token');
+        if (!constantTimeTokenMatch(sessionToken, providedToken)) {
+            return res.status(403).json({ error: 'Unauthorized local API request.' });
+        }
+        res.json({
+            entries: ledger.getEntries(),
+            verification: ledger.verifyChain()
+        });
     });
 
     app.post('/api/ollama/generate', async (req, res) => {
@@ -324,6 +367,7 @@ async function createAppServer(options = {}) {
         localIp: netInfo.ip,
         mesh,
         discovery,
+        ledger,
         close
     };
 }

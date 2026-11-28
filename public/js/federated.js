@@ -1,24 +1,26 @@
 import { state } from './state.js';
 import { el } from './dom.js';
-import { sendMeshEvent } from './network.js';
+import { sendLocal, sendMeshEvent } from './network.js';
+import { DATASET_CATALOG, buildDatasetPartition } from './datasets.js';
+import { createRdpAccountant } from './dpAccountant.js';
+import { aggregateUpdates } from './aggregators.js';
+import { runMembershipInferenceAudit } from './privacyAudit.js';
 import {
-    FL_DATASETS,
-    generateDataset,
-    trainLocalEpochs,
-    aggregateFedAvg,
-    evaluateLoss
+    runUnifiedLocalTrain,
+    evaluateUnifiedModel,
+    evaluateUnifiedSampleLoss,
+    runSimulatedCohortRound
 } from './flMath.js';
+
+const rdpAccountant = createRdpAccountant({ delta: 1e-5 });
 
 function setStepState(activeStep) {
     for (let i = 1; i <= 4; i++) {
         const node = document.getElementById(`fl-step-${i}`);
         if (!node) continue;
         node.classList.remove('active', 'completed');
-        if (i < activeStep) {
-            node.classList.add('completed');
-        } else if (i === activeStep) {
-            node.classList.add('active');
-        }
+        if (i < activeStep) node.classList.add('completed');
+        else if (i === activeStep) node.classList.add('active');
     }
 }
 
@@ -42,11 +44,12 @@ export function drawLossChart() {
 
     ctx.clearRect(0, 0, canvas.width, canvas.height);
 
-    const history = state.flModel.lossHistory;
-    if (history.length === 0) {
+    const losses = state.flModel.lossHistory;
+    const accs = state.flModel.accuracyHistory;
+    if (losses.length === 0) {
         ctx.fillStyle = 'rgba(26,26,26,0.45)';
         ctx.font = 'bold 12px sans-serif';
-        ctx.fillText('No training loss data yet. Click "Train + Share Update" to plot per-epoch loss.', 20, canvas.height / 2);
+        ctx.fillText('No training data yet. Train locally or run a 5-Node Cohort Round to plot Loss & Accuracy.', 20, canvas.height / 2);
         return;
     }
 
@@ -56,163 +59,237 @@ export function drawLossChart() {
     const plotW = Math.max(canvas.width - padX * 2, 10);
     const plotH = Math.max(canvas.height - padTop - padBottom, 10);
 
-    const maxLoss = Math.max(...history, 0.5);
-    const minLoss = Math.min(...history, 0);
-    const range = Math.max(maxLoss - minLoss, 1e-6);
+    const maxLoss = Math.max(...losses, 0.5);
+    const minLoss = Math.min(...losses, 0);
+    const lossRange = Math.max(maxLoss - minLoss, 1e-6);
 
     ctx.beginPath();
     ctx.strokeStyle = '#ff90e8';
     ctx.lineWidth = 4;
     ctx.lineJoin = 'round';
     ctx.lineCap = 'round';
-
-    history.forEach((loss, i) => {
-        const x = padX + (history.length === 1 ? plotW / 2 : (i / (history.length - 1)) * plotW);
-        const y = padTop + (1 - (loss - minLoss) / range) * plotH;
+    losses.forEach((loss, i) => {
+        const x = padX + (losses.length === 1 ? plotW / 2 : (i / (losses.length - 1)) * plotW);
+        const y = padTop + (1 - (loss - minLoss) / lossRange) * plotH;
         if (i === 0) ctx.moveTo(x, y);
         else ctx.lineTo(x, y);
     });
     ctx.stroke();
+
+    const validAccs = accs.filter((v) => typeof v === 'number' && Number.isFinite(v));
+    if (validAccs.length > 0) {
+        ctx.beginPath();
+        ctx.strokeStyle = '#0d9488';
+        ctx.lineWidth = 3;
+        accs.forEach((acc, i) => {
+            if (typeof acc !== 'number') return;
+            const x = padX + (accs.length === 1 ? plotW / 2 : (i / (accs.length - 1)) * plotW);
+            const y = padTop + (1 - Math.min(1, Math.max(0, acc))) * plotH;
+            if (i === 0) ctx.moveTo(x, y);
+            else ctx.lineTo(x, y);
+        });
+        ctx.stroke();
+    }
 }
 
 export function updateFlUI() {
-    const meta = FL_DATASETS[state.flDatasetKey] || FL_DATASETS.salary;
+    const meta = DATASET_CATALOG[state.flDatasetKey] || DATASET_CATALOG.credit_fairness;
     const isHost = state.role === 'professor';
+    const m = state.flModel;
 
     const roundEl = document.getElementById('fl-round');
-    if (roundEl) roundEl.textContent = String(state.flModel.round);
+    if (roundEl) roundEl.textContent = String(m.round);
 
-    const weightLabelEl = document.getElementById('fl-weight-label');
-    if (weightLabelEl) weightLabelEl.textContent = meta.weightLabel;
-
-    const weightEl = document.getElementById('fl-weight');
-    if (weightEl) {
-        const p = state.flModel.params;
-        if (state.flDatasetKey === 'churn') {
-            weightEl.textContent = `${Number(p.w1 ?? 0).toFixed(2)}, ${Number(p.w2 ?? 0).toFixed(2)}`;
+    const accEl = document.getElementById('fl-metric-accuracy');
+    if (accEl) {
+        if (typeof m.accuracy === 'number') {
+            accEl.textContent = `${(m.accuracy * 100).toFixed(1)}%`;
+        } else if (typeof m.loss === 'number') {
+            accEl.textContent = `MSE ${m.loss}`;
         } else {
-            weightEl.textContent = Number(p.w ?? 0).toFixed(4);
+            accEl.textContent = '--';
         }
     }
 
-    const biasEl = document.getElementById('fl-bias');
-    if (biasEl) biasEl.textContent = Number(state.flModel.params.b ?? 0).toFixed(4);
+    const lossSubEl = document.getElementById('fl-metric-loss-sub');
+    if (lossSubEl) {
+        lossSubEl.textContent = m.loss !== null ? `${meta.lossLabel}: ${m.loss}` : `${meta.lossLabel}: --`;
+    }
 
-    const lossLabelEl = document.getElementById('fl-loss-label');
-    if (lossLabelEl) lossLabelEl.textContent = meta.lossLabel;
+    const privEl = document.getElementById('fl-metric-privacy');
+    const privSubEl = document.getElementById('fl-metric-privacy-sub');
+    if (privEl && privSubEl) {
+        const p = m.privacy;
+        privEl.textContent = p.rounds > 0 ? `ε = ${p.epsilon}` : 'ε = 0.00';
+        const miaText = m.mia ? ` · MIA AUC ${m.mia.aucRoc} (${m.mia.riskLevel})` : ` · δ=1e-5 (${p.status})`;
+        privSubEl.textContent = `Rounds: ${p.rounds}${miaText}`;
+    }
 
-    const lossEl = document.getElementById('fl-loss');
-    if (lossEl) lossEl.textContent = state.flModel.loss !== null ? String(state.flModel.loss) : '--';
+    const fairEl = document.getElementById('fl-metric-fairness');
+    const fairSubEl = document.getElementById('fl-metric-fairness-sub');
+    if (fairEl && fairSubEl) {
+        if (m.fairness) {
+            fairEl.textContent = `DPD ${m.fairness.demographicParityDiff}`;
+            fairSubEl.textContent = `EOD ${m.fairness.equalizedOddsDiff} (G0 ${(m.fairness.group0.accuracy * 100).toFixed(0)}% / G1 ${(m.fairness.group1.accuracy * 100).toFixed(0)}%)`;
+        } else {
+            fairEl.textContent = meta.hasFairness ? '--' : 'N/A';
+            fairSubEl.textContent = meta.hasFairness ? 'Run round to evaluate groups' : 'Select Credit dataset for DPD/EOD';
+        }
+    }
+
+    const trustEl = document.getElementById('fl-metric-trust');
+    const trustSubEl = document.getElementById('fl-metric-trust-sub');
+    if (trustEl && trustSubEl) {
+        const rejected = m.rejectedUsers?.length || 0;
+        const tampered = state.nodeStatus?.rejectedTamperedCount || 0;
+        trustEl.textContent = `${rejected} / ${tampered}`;
+        trustSubEl.textContent = `Byzantine dropped / Tampered sigs`;
+    }
 
     const roleChip = document.getElementById('fl-role-chip');
     if (roleChip) roleChip.textContent = isHost ? 'Professor / Aggregator' : 'Student Node';
 
     const sampleChip = document.getElementById('fl-sample-label');
-    if (sampleChip) sampleChip.textContent = `${state.flLocalSamples.length} Private Samples`;
-
-    const trainBtn = document.getElementById('flTrainBtn');
-    if (trainBtn) trainBtn.disabled = !meta.implemented;
+    if (sampleChip) {
+        const queued = Object.keys(state.flClientUpdates).length;
+        sampleChip.textContent = `${state.flLocalSamples.length} Private · ${queued} Queued`;
+    }
 
     const aggBtn = document.getElementById('flAggregateBtn');
     if (aggBtn) {
-        aggBtn.disabled = !isHost || !meta.implemented;
-        aggBtn.title = isHost ? 'Run weighted FedAvg across received updates' : 'Only the Professor / Host node can aggregate rounds';
+        aggBtn.disabled = !isHost;
+        aggBtn.title = isHost ? 'Aggregate queued peer updates' : 'Only the Professor / Host node can aggregate rounds';
     }
 }
 
+function getHyperparams() {
+    const epochs = parseInt(document.getElementById('fl-param-epochs')?.value || '6', 10);
+    const lr = parseFloat(document.getElementById('fl-param-lr')?.value || '0.08');
+    const dpEnabled = Boolean(document.getElementById('fl-param-dp')?.checked);
+    const clipNorm = parseFloat(document.getElementById('fl-param-clip')?.value || '1.0');
+    const noiseMultiplier = parseFloat(document.getElementById('fl-param-sigma')?.value || '0.5');
+    return { epochs, lr, dpEnabled, clipNorm, noiseMultiplier };
+}
+
 export function initFlDataset(datasetKey) {
-    const meta = FL_DATASETS[datasetKey];
+    const meta = DATASET_CATALOG[datasetKey];
     if (!meta) return;
 
     state.flDatasetKey = datasetKey;
     document.querySelectorAll('.fl-dataset-card').forEach((card) => {
-        card.classList.toggle('active', card.id === `dataset-card-${datasetKey}`);
+        card.classList.toggle('active', card.dataset.flDataset === datasetKey);
     });
 
     const lbl = document.getElementById('fl-dataset-label');
     if (lbl) lbl.textContent = `Dataset Path: ${meta.name}`;
 
+    const partition = buildDatasetPartition({
+        datasetKey,
+        count: 160,
+        evalCount: 100,
+        skewProfile: state.flSkewProfile,
+        seed: 42 + state.flSkewProfile.length * 13
+    });
+
+    state.flSpec = partition.spec;
+    state.flLocalSamples = partition.train;
+    state.flEvalSamples = partition.evalSet;
     state.flClientUpdates = {};
-    const { samples, initialParams } = generateDataset(datasetKey, 100);
-    state.flLocalSamples = samples;
+    rdpAccountant.reset();
+
+    const initEval = evaluateUnifiedModel({
+        datasetKey,
+        spec: partition.spec,
+        weights: partition.initialWeights,
+        samples: partition.evalSet
+    });
+
     state.flModel = {
-        params: initialParams,
+        weights: partition.initialWeights,
         round: 0,
-        loss: null,
-        lossHistory: []
+        loss: initEval.loss,
+        accuracy: initEval.accuracy,
+        lossHistory: [],
+        accuracyHistory: [],
+        fairness: initEval.fairness,
+        privacy: rdpAccountant.getEpsilon(),
+        mia: null,
+        lastDiagnostics: [],
+        rejectedUsers: []
     };
 
     const lrInput = document.getElementById('fl-param-lr');
     const lrVal = document.getElementById('fl-val-lr');
     if (lrInput && lrVal) {
-        if (datasetKey === 'churn') {
-            lrInput.min = '0.01';
-            lrInput.max = '0.30';
-            lrInput.step = '0.01';
-            lrInput.value = '0.10';
-            lrVal.textContent = '0.10';
-        } else {
-            lrInput.min = '0.002';
-            lrInput.max = '0.025';
-            lrInput.step = '0.001';
-            lrInput.value = '0.01';
-            lrVal.textContent = '0.01';
-        }
+        lrInput.min = String(meta.lrMin);
+        lrInput.max = String(meta.lrMax);
+        lrInput.step = String(meta.lrStep);
+        lrInput.value = String(meta.defaultLr);
+        lrVal.textContent = String(meta.defaultLr);
     }
 
     setStepState(1);
     updateFlUI();
     drawLossChart();
-
-    if (!meta.implemented) {
-        renderFlLog('8x8 Digit Pattern Neural Net is scheduled for Phase 2 (TF.js / PyTorch runtime). Select Salary or Churn to train.');
-    } else {
-        renderFlLog(`Loaded Dataset Path: ${meta.name} (${samples.length} private local samples).`);
-    }
+    renderFlLog(`Loaded "${meta.name}" (${partition.train.length} local train, ${partition.evalSet.length} balanced eval, skew=${state.flSkewProfile}).`);
 }
 
 export function trainLocalModel() {
-    const epochsInput = document.getElementById('fl-param-epochs');
-    const lrInput = document.getElementById('fl-param-lr');
-    const dpInput = document.getElementById('fl-param-dp');
-
-    const epochs = epochsInput ? parseInt(epochsInput.value, 10) : 5;
-    const lr = lrInput ? parseFloat(lrInput.value) : 0.01;
-    const addNoise = dpInput ? dpInput.checked : false;
+    const { epochs, lr, dpEnabled, clipNorm, noiseMultiplier } = getHyperparams();
+    const mu = state.flAggregator === 'fedprox' ? 0.05 : 0;
 
     try {
-        const result = trainLocalEpochs({
+        const result = runUnifiedLocalTrain({
             datasetKey: state.flDatasetKey,
+            spec: state.flSpec,
             samples: state.flLocalSamples,
-            params: state.flModel.params,
+            weights: state.flModel.weights,
+            globalWeights: state.flModel.weights,
             epochs,
             lr,
-            addNoise
+            mu,
+            dpEnabled,
+            clipNorm,
+            noiseMultiplier,
+            attackMode: state.flAttackMode,
+            seed: 100 + state.flModel.round * 17
         });
 
-        state.flModel.params = result.params;
+        state.flModel.weights = result.weights;
         state.flModel.loss = result.loss;
+        state.flModel.accuracy = result.accuracy;
+        state.flModel.fairness = result.fairness;
         state.flModel.lossHistory.push(...result.epochLosses);
+        for (let i = 0; i < result.epochLosses.length; i++) {
+            state.flModel.accuracyHistory.push(result.accuracy);
+        }
+
+        if (dpEnabled) {
+            state.flModel.privacy = rdpAccountant.step({ noiseMultiplier, sampleRate: 1.0 });
+        }
 
         const updatePayload = {
-            user: state.username,
+            user: state.username || 'local',
             datasetKey: state.flDatasetKey,
             samples: state.flLocalSamples.length,
-            params: result.params,
+            weights: result.weights,
             loss: result.loss,
+            accuracy: result.accuracy,
             round: state.flModel.round
         };
 
-        // Include our own node update so FedAvg never drops the host's training
-        state.flClientUpdates[state.username] = updatePayload;
+        state.flClientUpdates[updatePayload.user] = updatePayload;
         sendMeshEvent('fl_update', updatePayload);
 
         updateFlUI();
         drawLossChart();
         setStepState(3);
 
-        const noiseTag = addNoise ? (result.clipped ? ' [L2 clipped + Gaussian noise]' : ' [Gaussian noise]') : '';
-        renderFlLog(`Local node trained ${epochs} epochs (Loss: ${result.loss})${noiseTag}. Broadcasted update to mesh.`);
+        const dpTag = dpEnabled
+            ? ` [DP: C=${clipNorm}, σ=${noiseMultiplier}, ε=${state.flModel.privacy.epsilon}]`
+            : '';
+        const atkTag = state.flAttackMode !== 'honest' ? ` [Behavior: ${state.flAttackMode}]` : '';
+        renderFlLog(`Trained ${epochs} epochs (Loss: ${result.loss}${result.accuracy !== null ? `, Acc: ${(result.accuracy * 100).toFixed(1)}%` : ''})${dpTag}${atkTag}. Broadcasted signed update.`);
     } catch (err) {
         renderFlLog(`Training error: ${err.message}`);
     }
@@ -221,7 +298,8 @@ export function trainLocalModel() {
 export function receiveFederatedUpdate(payload) {
     if (!payload || typeof payload.user !== 'string') return;
     state.flClientUpdates[payload.user] = payload;
-    renderFlLog(`Received FL update from "${payload.user}" (${payload.datasetKey}, Samples: ${payload.samples}, Loss: ${payload.loss}).`);
+    updateFlUI();
+    renderFlLog(`Verified Ed25519 update from "${payload.user}" (${payload.datasetKey}, samples=${payload.samples}, loss=${payload.loss}).`);
 }
 
 export function aggregateFederatedRound() {
@@ -230,53 +308,173 @@ export function aggregateFederatedRound() {
         return;
     }
 
-    const agg = aggregateFedAvg(state.flClientUpdates, state.flDatasetKey);
-    if (!agg.params) {
-        renderFlLog('No valid matching updates in queue. Train locally or wait for student updates first.');
+    const updates = Object.values(state.flClientUpdates);
+    const agg = aggregateUpdates({
+        method: state.flAggregator,
+        globalWeights: state.flModel.weights,
+        updates,
+        expectedDatasetKey: state.flDatasetKey,
+        numByzantine: 1
+    });
+
+    if (!agg.weights) {
+        renderFlLog('No valid matching updates queued. Train locally or wait for peer updates first.');
         return;
     }
 
-    state.flModel.params = agg.params;
+    const evalRes = evaluateUnifiedModel({
+        datasetKey: state.flDatasetKey,
+        spec: state.flSpec,
+        weights: agg.weights,
+        samples: state.flEvalSamples
+    });
+
+    state.flModel.weights = agg.weights;
     state.flModel.round += 1;
-    state.flModel.loss = evaluateLoss(state.flDatasetKey, state.flLocalSamples, agg.params);
+    state.flModel.loss = evalRes.loss;
+    state.flModel.accuracy = evalRes.accuracy;
+    state.flModel.fairness = evalRes.fairness;
+    state.flModel.lastDiagnostics = agg.diagnostics;
+    state.flModel.rejectedUsers = agg.rejectedUsers;
     state.flClientUpdates = {};
 
     updateFlUI();
     drawLossChart();
     setStepState(4);
 
-    const globalPayload = {
+    sendMeshEvent('fl_global', {
         datasetKey: state.flDatasetKey,
         round: state.flModel.round,
-        params: state.flModel.params,
+        weights: agg.weights,
+        method: state.flAggregator,
+        rejectedUsers: agg.rejectedUsers,
         sender: state.username,
         senderRole: state.role
-    };
+    });
 
-    sendMeshEvent('fl_global', globalPayload);
+    const dropMsg = agg.rejectedUsers.length > 0 ? ` Rejected outliers: ${agg.rejectedUsers.join(', ')}.` : '';
+    renderFlLog(`⚡ ${state.flAggregator.toUpperCase()} Round ${state.flModel.round} complete (${agg.participantCount} nodes, eval loss=${evalRes.loss}${evalRes.accuracy !== null ? `, acc=${(evalRes.accuracy * 100).toFixed(1)}%` : ''}).${dropMsg}`);
+}
 
-    const rejectedMsg = agg.rejectedCount > 0 ? ` (${agg.rejectedCount} mismatched update(s) skipped)` : '';
-    renderFlLog(`⚡ FedAvg Round ${state.flModel.round} complete across ${agg.participantCount} node(s), ${agg.totalSamples} total samples${rejectedMsg}.`);
+export function simulateCohortRound() {
+    const { epochs, lr, dpEnabled, clipNorm, noiseMultiplier } = getHyperparams();
+    const res = runSimulatedCohortRound({
+        datasetKey: state.flDatasetKey,
+        spec: state.flSpec,
+        globalWeights: state.flModel.weights,
+        evalSet: state.flEvalSamples,
+        method: state.flAggregator,
+        epochs,
+        lr,
+        dpEnabled,
+        clipNorm,
+        noiseMultiplier,
+        attackerMode: state.flAttackMode,
+        roundSeed: 200 + state.flModel.round * 43
+    });
+
+    state.flModel.weights = res.weights;
+    state.flModel.round += 1;
+    state.flModel.loss = res.evalLoss;
+    state.flModel.accuracy = res.evalAccuracy;
+    state.flModel.fairness = res.fairness;
+    state.flModel.lastDiagnostics = res.diagnostics;
+    state.flModel.rejectedUsers = res.rejectedUsers;
+    state.flModel.lossHistory.push(res.evalLoss);
+    state.flModel.accuracyHistory.push(res.evalAccuracy);
+
+    if (dpEnabled) {
+        state.flModel.privacy = rdpAccountant.step({ noiseMultiplier, sampleRate: 1.0 });
+    }
+
+    sendLocal({
+        type: 'LOG_AUDIT',
+        entry: {
+            type: 'COHORT_SIM_ROUND',
+            data: {
+                datasetKey: state.flDatasetKey,
+                method: state.flAggregator,
+                attackerMode: state.flAttackMode,
+                round: state.flModel.round,
+                evalLoss: res.evalLoss,
+                evalAccuracy: res.evalAccuracy,
+                rejectedUsers: res.rejectedUsers
+            }
+        }
+    });
+
+    updateFlUI();
+    drawLossChart();
+    setStepState(4);
+
+    const dropMsg = res.rejectedUsers.length > 0 ? ` Dropped: ${res.rejectedUsers.join(', ')}.` : '';
+    const fairMsg = res.fairness ? ` DPD=${res.fairness.demographicParityDiff}, EOD=${res.fairness.equalizedOddsDiff}.` : '';
+    renderFlLog(`🧪 5-Node Cohort Round ${state.flModel.round} [${state.flAggregator}, atk=${state.flAttackMode}]: Loss=${res.evalLoss}${res.evalAccuracy !== null ? `, Acc=${(res.evalAccuracy * 100).toFixed(1)}%` : ''}.${fairMsg}${dropMsg}`);
+}
+
+export function runMiaAudit() {
+    try {
+        const res = runMembershipInferenceAudit({
+            evaluateOneLoss: (sample) => evaluateUnifiedSampleLoss({
+                datasetKey: state.flDatasetKey,
+                spec: state.flSpec,
+                weights: state.flModel.weights,
+                sample
+            }),
+            memberSamples: state.flLocalSamples,
+            nonMemberSamples: state.flEvalSamples
+        });
+
+        state.flModel.mia = res;
+        updateFlUI();
+
+        sendLocal({
+            type: 'LOG_AUDIT',
+            entry: {
+                type: 'MIA_PRIVACY_AUDIT',
+                data: {
+                    datasetKey: state.flDatasetKey,
+                    round: state.flModel.round,
+                    ...res
+                }
+            }
+        });
+
+        renderFlLog(`🔍 MIA Privacy Audit: ROC-AUC=${res.aucRoc}, Attack Acc=${(res.miaAccuracy * 100).toFixed(1)}%, Risk=${res.riskLevel} (Member avg loss ${res.memberAvgLoss} vs Non-member ${res.nonMemberAvgLoss}).`);
+    } catch (err) {
+        renderFlLog(`MIA audit failed: ${err.message}`);
+    }
 }
 
 export function receiveGlobalModel(payload) {
     if (!payload || payload.datasetKey !== state.flDatasetKey) return;
     if (payload.senderRole && payload.senderRole !== 'professor') return;
-    if (!payload.params || typeof payload.params !== 'object') return;
+    if (!Array.isArray(payload.weights)) return;
 
     state.flModel.round = Number(payload.round) || state.flModel.round + 1;
-    state.flModel.params = { ...payload.params };
-    state.flModel.loss = evaluateLoss(state.flDatasetKey, state.flLocalSamples, state.flModel.params);
+    state.flModel.weights = payload.weights.slice();
+    state.flModel.rejectedUsers = payload.rejectedUsers || [];
+
+    const evalRes = evaluateUnifiedModel({
+        datasetKey: state.flDatasetKey,
+        spec: state.flSpec,
+        weights: state.flModel.weights,
+        samples: state.flEvalSamples
+    });
+    state.flModel.loss = evalRes.loss;
+    state.flModel.accuracy = evalRes.accuracy;
+    state.flModel.fairness = evalRes.fairness;
     state.flClientUpdates = {};
 
     updateFlUI();
+    drawLossChart();
     setStepState(4);
-    renderFlLog(`Synced Global Model from "${payload.sender || 'Host'}" for Round ${state.flModel.round} (Local eval loss: ${state.flModel.loss}).`);
+    renderFlLog(`Synced Global Model (Round ${state.flModel.round}, ${payload.method || 'fedavg'}) from "${payload.sender || 'Host'}". Eval Loss: ${evalRes.loss}.`);
 }
 
 export function resetFederatedLab() {
     initFlDataset(state.flDatasetKey);
-    renderFlLog('Federated Lab model reset to Round 0.');
+    renderFlLog('Federated Lab reset to Round 0 and privacy accountant cleared.');
 }
 
 export function initFederatedLab() {
@@ -286,21 +484,30 @@ export function initFederatedLab() {
         });
     });
 
-    const epochsInput = document.getElementById('fl-param-epochs');
-    const epochsVal = document.getElementById('fl-val-epochs');
-    if (epochsInput && epochsVal) {
-        epochsInput.addEventListener('input', () => {
-            epochsVal.textContent = epochsInput.value;
-        });
-    }
+    document.getElementById('fl-param-aggregator')?.addEventListener('change', (e) => {
+        state.flAggregator = e.target.value;
+    });
+    document.getElementById('fl-param-attack')?.addEventListener('change', (e) => {
+        state.flAttackMode = e.target.value;
+    });
+    document.getElementById('fl-param-skew')?.addEventListener('change', (e) => {
+        state.flSkewProfile = e.target.value;
+        initFlDataset(state.flDatasetKey);
+    });
 
-    const lrInput = document.getElementById('fl-param-lr');
-    const lrVal = document.getElementById('fl-val-lr');
-    if (lrInput && lrVal) {
-        lrInput.addEventListener('input', () => {
-            lrVal.textContent = lrInput.value;
-        });
-    }
+    const bindSlider = (id, labelId, suffix = '') => {
+        const input = document.getElementById(id);
+        const lbl = document.getElementById(labelId);
+        if (input && lbl) {
+            input.addEventListener('input', () => {
+                lbl.textContent = `${input.value}${suffix}`;
+            });
+        }
+    };
+    bindSlider('fl-param-epochs', 'fl-val-epochs');
+    bindSlider('fl-param-lr', 'fl-val-lr');
+    bindSlider('fl-param-clip', 'fl-val-clip');
+    bindSlider('fl-param-sigma', 'fl-val-sigma');
 
     const dpInput = document.getElementById('fl-param-dp');
     const dpVal = document.getElementById('fl-val-dp');
@@ -312,7 +519,9 @@ export function initFederatedLab() {
 
     document.getElementById('flTrainBtn')?.addEventListener('click', trainLocalModel);
     document.getElementById('flAggregateBtn')?.addEventListener('click', aggregateFederatedRound);
+    document.getElementById('flCohortBtn')?.addEventListener('click', simulateCohortRound);
+    document.getElementById('flMiaBtn')?.addEventListener('click', runMiaAudit);
     document.getElementById('flResetBtn')?.addEventListener('click', resetFederatedLab);
 
-    initFlDataset('salary');
+    initFlDataset('credit_fairness');
 }

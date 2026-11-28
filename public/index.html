@@ -209,7 +209,7 @@
                         <div class="feed-divider"></div>
                         <div class="lab-kicker">1. Select Dataset Path</div>
                         <div class="fl-dataset-grid">
-                            <button type="button" class="fl-dataset-card active hover-target" id="dataset-card-salary" data-fl-dataset="salary">
+                            <button type="button" class="fl-dataset-card hover-target" id="dataset-card-salary" data-fl-dataset="salary">
                                 <span class="fl-dataset-title">📈 Salary</span>
                                 <span class="fl-dataset-desc">Linear Reg (MSE)</span>
                             </button>
@@ -217,26 +217,65 @@
                                 <span class="fl-dataset-title">⚡ Churn</span>
                                 <span class="fl-dataset-desc">2D Logistic (BCE)</span>
                             </button>
-                            <button type="button" class="fl-dataset-card fl-dataset-locked hover-target" id="dataset-card-digits" data-fl-dataset="digits" title="Neural Net training arrives in Phase 2">
+                            <button type="button" class="fl-dataset-card active hover-target" id="dataset-card-credit_fairness" data-fl-dataset="credit_fairness">
+                                <span class="fl-dataset-title">⚖️ Credit</span>
+                                <span class="fl-dataset-desc">Fairness MLP</span>
+                            </button>
+                            <button type="button" class="fl-dataset-card hover-target" id="dataset-card-digits_mlp" data-fl-dataset="digits_mlp">
                                 <span class="fl-dataset-title">🔢 Digits</span>
-                                <span class="fl-dataset-desc">Phase 2 · Neural Net</span>
+                                <span class="fl-dataset-desc">8x8 Pattern MLP</span>
                             </button>
                         </div>
 
                         <div class="feed-divider"></div>
-                        <div class="lab-kicker">2. Hyperparameters</div>
+                        <div class="lab-kicker">2. Responsible AI Policy</div>
                         <div class="fl-hyperparams">
+                            <label for="fl-param-aggregator">Aggregator</label>
+                            <select id="fl-param-aggregator" class="fl-select">
+                                <option value="fedavg">FedAvg (Weighted Mean)</option>
+                                <option value="fedprox">FedProx (Proximal μ=0.05)</option>
+                                <option value="median">Coordinate-wise Median</option>
+                                <option value="trimmed_mean">Trimmed Mean (β=0.2)</option>
+                                <option value="krum">Krum (Byzantine-Robust)</option>
+                                <option value="multi_krum">Multi-Krum</option>
+                            </select>
+
+                            <label for="fl-param-attack">Node / Cohort Behavior</label>
+                            <select id="fl-param-attack" class="fl-select">
+                                <option value="honest">Honest Node</option>
+                                <option value="label_flip">Label-Flip Attack</option>
+                                <option value="sign_flip">Sign-Flip Attack</option>
+                                <option value="gaussian_poison">Gaussian Poisoning</option>
+                                <option value="free_rider">Free-Rider (No-op)</option>
+                            </select>
+
+                            <label for="fl-param-skew">Data Partition Skew</label>
+                            <select id="fl-param-skew" class="fl-select">
+                                <option value="iid">IID (Balanced)</option>
+                                <option value="majority_heavy">Majority-Heavy (Non-IID)</option>
+                                <option value="minority_heavy">Minority-Heavy (Non-IID)</option>
+                                <option value="label_skew">Label Skew</option>
+                            </select>
+
                             <div class="fl-param-row">
-                                <span>Epochs: <span id="fl-val-epochs">5</span></span>
-                                <input type="range" id="fl-param-epochs" min="1" max="20" value="5">
+                                <span>Epochs: <span id="fl-val-epochs">6</span></span>
+                                <input type="range" id="fl-param-epochs" min="1" max="25" value="6">
                             </div>
                             <div class="fl-param-row">
-                                <span>Learn Rate: <span id="fl-val-lr">0.01</span></span>
-                                <input type="range" id="fl-param-lr" min="0.002" max="0.025" step="0.001" value="0.01">
+                                <span>Learn Rate: <span id="fl-val-lr">0.08</span></span>
+                                <input type="range" id="fl-param-lr" min="0.01" max="0.25" step="0.01" value="0.08">
                             </div>
                             <div class="fl-param-row">
-                                <span title="Clips update L2 norm and adds Gaussian noise (Demo; full (ε,δ)-DP accountant in Phase 2)">Clipped Noise: <span id="fl-val-dp">Off</span></span>
+                                <span>(ε,δ)-DP Noise: <span id="fl-val-dp">Off</span></span>
                                 <input type="checkbox" id="fl-param-dp">
+                            </div>
+                            <div class="fl-param-row">
+                                <span>Clip Norm C: <span id="fl-val-clip">1.0</span></span>
+                                <input type="range" id="fl-param-clip" min="0.2" max="5.0" step="0.2" value="1.0">
+                            </div>
+                            <div class="fl-param-row">
+                                <span>Noise σ: <span id="fl-val-sigma">0.5</span></span>
+                                <input type="range" id="fl-param-sigma" min="0.1" max="2.0" step="0.1" value="0.5">
                             </div>
                         </div>
 
@@ -265,20 +304,39 @@
                         </div>
 
                         <div class="metric-grid">
-                            <div class="metric-card"><span class="lab-kicker" id="fl-weight-label">Model Weight (w)</span><strong id="fl-weight">0.1000</strong></div>
-                            <div class="metric-card"><span class="lab-kicker">Model Bias (b)</span><strong id="fl-bias">0.1000</strong></div>
-                            <div class="metric-card"><span class="lab-kicker" id="fl-loss-label">Local Loss (MSE)</span><strong id="fl-loss">--</strong></div>
+                            <div class="metric-card">
+                                <span class="lab-kicker">Eval Accuracy</span>
+                                <strong id="fl-metric-accuracy">--</strong>
+                                <span class="metric-sub" id="fl-metric-loss-sub">Loss: --</span>
+                            </div>
+                            <div class="metric-card">
+                                <span class="lab-kicker">Privacy Budget (RDP)</span>
+                                <strong id="fl-metric-privacy">ε = 0.00</strong>
+                                <span class="metric-sub" id="fl-metric-privacy-sub">Rounds: 0 · δ=1e-5</span>
+                            </div>
+                            <div class="metric-card">
+                                <span class="lab-kicker">Fairness Gap</span>
+                                <strong id="fl-metric-fairness">--</strong>
+                                <span class="metric-sub" id="fl-metric-fairness-sub">DPD / EOD across groups</span>
+                            </div>
+                            <div class="metric-card">
+                                <span class="lab-kicker">Mesh Trust</span>
+                                <strong id="fl-metric-trust">0 / 0</strong>
+                                <span class="metric-sub" id="fl-metric-trust-sub">Byzantine / Tampered</span>
+                            </div>
                         </div>
 
                         <div class="fl-chart-box">
-                            <div class="lab-kicker" style="position: absolute; top: 10px; left: 15px;">Training Loss Curve (Per Epoch)</div>
+                            <div class="lab-kicker" style="position: absolute; top: 10px; left: 15px;">Training Loss (Pink) &amp; Eval Accuracy (Teal)</div>
                             <canvas id="flLossCanvas" class="fl-chart-canvas"></canvas>
                         </div>
 
                         <div class="fl-controls">
-                            <button type="button" id="flTrainBtn" class="btn magnetic-btn hover-target">Train + Share Update 🚀</button>
-                            <button type="button" id="flAggregateBtn" class="btn btn-outline magnetic-btn hover-target">Aggregate Round (FedAvg) ⚡</button>
-                            <button type="button" id="flResetBtn" class="btn btn-outline magnetic-btn hover-target">Reset Model</button>
+                            <button type="button" id="flTrainBtn" class="btn fl-btn-sm magnetic-btn hover-target">Train + Share 🚀</button>
+                            <button type="button" id="flAggregateBtn" class="btn fl-btn-sm btn-outline magnetic-btn hover-target">Aggregate ⚡</button>
+                            <button type="button" id="flCohortBtn" class="btn fl-btn-sm btn-outline magnetic-btn hover-target">5-Node Cohort Round 🧪</button>
+                            <button type="button" id="flMiaBtn" class="btn fl-btn-sm btn-outline magnetic-btn hover-target">MIA Audit 🔍</button>
+                            <button type="button" id="flResetBtn" class="btn fl-btn-sm btn-outline magnetic-btn hover-target">Reset</button>
                         </div>
                         <div class="fl-log" id="fl-log"></div>
                     </section>
@@ -353,9 +411,10 @@
         </div>
         <div class="ai-footer">
             <div class="ai-chip-bar">
-                <button type="button" class="ai-chip" data-ai-prompt="Explain how FedAvg works in this app">💡 Explain FedAvg</button>
-                <button type="button" class="ai-chip" data-ai-prompt="Help me debug local FL loss issue">📉 Debug FL Loss</button>
-                <button type="button" class="ai-chip" data-ai-prompt="Suggest JavaScript code for client node">⌨️ Code Snippet</button>
+                <button type="button" class="ai-chip" data-ai-prompt="Explain the current Fairness Gap (DPD and EOD) across groups">⚖️ Fairness Gap</button>
+                <button type="button" class="ai-chip" data-ai-prompt="Compare Krum vs FedAvg when a Byzantine node sends poisoned weights">🛡️ Krum vs FedAvg</button>
+                <button type="button" class="ai-chip" data-ai-prompt="Audit our current RDP privacy budget (epsilon, delta) and MIA risk">🔒 Audit DP Budget</button>
+                <button type="button" class="ai-chip" data-ai-prompt="Help me debug local FL loss issue">📉 Debug Loss</button>
             </div>
             <form id="aiPromptForm" style="display: flex; gap: 0.5rem;">
                 <input id="aiPromptInput" type="text" class="ai-prompt-input text-input" placeholder="Ask AI Assistant..." autocomplete="off">

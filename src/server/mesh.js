@@ -1,6 +1,7 @@
 const crypto = require('crypto');
 const WebSocket = require('ws');
 const { DEFAULT_MESH_TTL, isValidIpv4 } = require('./config');
+const { createNodeIdentity, verifySignature } = require('./crypto');
 
 const RELIABLE_SEEN_LIMIT = 2000;
 const EPHEMERAL_SEEN_LIMIT = 1000;
@@ -29,8 +30,10 @@ function createMeshManager({ getLocalInfo, onPeerMessage, onStatusChanged }) {
     const peers = new Map(); // key (ip:port) -> { socket, ip, port, direction, status }
     const seenReliable = new Set();
     const seenEphemeral = new Set();
+    const identity = createNodeIdentity();
     const nodeId = crypto.randomBytes(6).toString('hex');
     let seq = 0;
+    let rejectedTamperedCount = 0;
 
     function notifyStatusChanged() {
         if (typeof onStatusChanged === 'function') {
@@ -104,6 +107,20 @@ function createMeshManager({ getLocalInfo, onPeerMessage, onStatusChanged }) {
             if (typeof data.msgId !== 'string' || !data.msgId) return;
             if (typeof data.eventType !== 'string' || !data.eventType) return;
 
+            const signedBody = {
+                msgId: data.msgId,
+                sender: data.sender,
+                eventType: data.eventType,
+                payload: data.payload
+            };
+
+            if (!verifySignature(signedBody, data.signature, data.senderPubKey)) {
+                rejectedTamperedCount += 1;
+                console.warn(`[P2P] Rejected tampered/unsigned message (${data.eventType}) from ${peerKey}`);
+                notifyStatusChanged();
+                return;
+            }
+
             const isCursor = data.eventType === 'cursor';
             const seenSet = isCursor ? seenEphemeral : seenReliable;
             const seenLimit = isCursor ? EPHEMERAL_SEEN_LIMIT : RELIABLE_SEEN_LIMIT;
@@ -117,7 +134,9 @@ function createMeshManager({ getLocalInfo, onPeerMessage, onStatusChanged }) {
                 onPeerMessage({
                     eventType: data.eventType,
                     payload: data.payload,
-                    sender: data.sender
+                    sender: data.sender,
+                    verified: true,
+                    senderFingerprint: data.senderFingerprint || ''
                 });
             }
 
@@ -282,13 +301,19 @@ function createMeshManager({ getLocalInfo, onPeerMessage, onStatusChanged }) {
 
         const isCursor = eventType === 'cursor';
         const msgId = `${nodeId}-${Date.now()}-${++seq}`;
-        const meshMsg = {
-            type: 'mesh-broadcast',
+        const signedBody = {
             msgId,
-            ttl: DEFAULT_MESH_TTL,
             sender: username,
             eventType,
             payload
+        };
+        const meshMsg = {
+            type: 'mesh-broadcast',
+            ...signedBody,
+            ttl: DEFAULT_MESH_TTL,
+            senderPubKey: identity.publicKeyB64,
+            senderFingerprint: identity.fingerprint,
+            signature: identity.signPayload(signedBody)
         };
 
         addBoundedSeen(
@@ -335,7 +360,9 @@ function createMeshManager({ getLocalInfo, onPeerMessage, onStatusChanged }) {
             peerCount: connectedPeers.length,
             localIp: local.ip,
             localPort: local.port,
-            peers: connectedPeers
+            peers: connectedPeers,
+            fingerprint: identity.fingerprint,
+            rejectedTamperedCount
         };
     }
 
