@@ -18,6 +18,7 @@ import {
 } from './federated.js';
 import { initCanvas, resizeCanvas, clearCanvasLocal, remoteDraw, updateRemoteCursor } from './canvas.js';
 import { initAiAssistant } from './aiAssistant.js';
+import { initResearchLab, drawResearchChart, refreshAuditLedger, renderAuditLedger } from './researchLab.js';
 
 function showLoginError(msg) {
     const box = document.getElementById('login-error');
@@ -99,6 +100,10 @@ function navigate(sectionId, navElement) {
     if (sectionId === 'canvas') resizeCanvas();
     if (sectionId === 'code') renderCodeLab();
     if (sectionId === 'federated') setTimeout(drawLossChart, 60);
+    if (sectionId === 'research') {
+        setTimeout(drawResearchChart, 60);
+        refreshAuditLedger();
+    }
 }
 
 function updateSettingsUI() {
@@ -222,6 +227,14 @@ function handleBackendMessage(data) {
             state.discoveredLans = data.payload?.lans || [];
             renderDiscoveredLans(joinDiscoveredLan);
             break;
+        case 'AUDIT_ENTRY':
+            if (data.payload) {
+                state.auditLedger.entries.push(data.payload);
+                if (state.activeView === 'research') {
+                    renderAuditLedger();
+                }
+            }
+            break;
         case 'RECV_MSG': {
             const { eventType, payload } = data;
             if (eventType === 'chat') receiveChatMessage(payload, false);
@@ -321,6 +334,7 @@ function bootstrap() {
     initFeed();
     initCanvas();
     initFederatedLab();
+    initResearchLab();
     initAiAssistant();
     connectLocalBackend(handleBackendMessage);
 }

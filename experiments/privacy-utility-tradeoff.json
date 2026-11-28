@@ -1,0 +1,22 @@
+{
+  "id": "privacy_utility_tradeoff",
+  "title": "Privacy-Utility-MIA Tradeoff across (epsilon, delta)-DP Noise Levels",
+  "datasetKey": "credit_fairness",
+  "rounds": 4,
+  "epochsPerRound": 8,
+  "lr": 0.1,
+  "seed": 3030,
+  "clients": [
+    { "user": "Node-1 (IID)", "skew": "iid", "isAttackerSlot": false },
+    { "user": "Node-2 (IID)", "skew": "iid", "isAttackerSlot": false },
+    { "user": "Node-3 (Maj-Heavy)", "skew": "majority_heavy", "isAttackerSlot": false },
+    { "user": "Node-4 (Min-Heavy)", "skew": "minority_heavy", "isAttackerSlot": false }
+  ],
+  "runs": [
+    { "label": "No DP (Baseline)", "method": "fedavg", "attackerMode": "honest", "dpEnabled": false, "clipNorm": 1.5, "noiseMultiplier": 0 },
+    { "label": "DP Weak (sigma=0.3)", "method": "fedavg", "attackerMode": "honest", "dpEnabled": true, "clipNorm": 1.5, "noiseMultiplier": 0.3 },
+    { "label": "DP Balanced (sigma=0.7)", "method": "fedavg", "attackerMode": "honest", "dpEnabled": true, "clipNorm": 1.5, "noiseMultiplier": 0.7 },
+    { "label": "DP Strong (sigma=1.2)", "method": "fedavg", "attackerMode": "honest", "dpEnabled": true, "clipNorm": 1.5, "noiseMultiplier": 1.2 },
+    { "label": "DP Strict (sigma=2.0)", "method": "fedavg", "attackerMode": "honest", "dpEnabled": true, "clipNorm": 1.5, "noiseMultiplier": 2.0 }
+  ]
+}

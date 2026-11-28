@@ -20,6 +20,15 @@ function buildSystemContext() {
             `- Recent Client Diagnostics: ${JSON.stringify((m.lastDiagnostics || []).slice(0, 6))}\n` +
             `- Loss History Tail: ${JSON.stringify(m.lossHistory.slice(-10))}`
         );
+    } else if (state.activeView === 'research' || state.lastExperimentReport) {
+        const rep = state.lastExperimentReport;
+        if (rep) {
+            parts.push(
+                `Latest CARA Benchmark Sweep (${rep.title}, dataset=${rep.datasetKey}, rounds=${rep.rounds}, seed=${rep.seed}):\n` +
+                `Summary Rows: ${JSON.stringify(rep.summaryRows)}\n` +
+                `Automated Findings: ${JSON.stringify(rep.findings)}`
+            );
+        }
     } else if (state.activeView === 'code') {
         const hostSnippet = (state.hostCodeBuffer || '').slice(0, 1500);
         const studentSnippet = (state.studentCodeBuffer || '').slice(0, 1500);
@@ -43,6 +52,20 @@ function appendAiMessage(msgText, sender) {
 function generateOfflineAiResponse(prompt) {
     const p = prompt.toLowerCase();
     const m = state.flModel;
+    if ((p.includes('governance') || p.includes('review') || p.includes('benchmark') || p.includes('sweep')) && state.lastExperimentReport) {
+        const rep = state.lastExperimentReport;
+        const lines = [
+            `Governance Review — ${rep.title} (seed=${rep.seed}, rounds=${rep.rounds}):`,
+            ''
+        ];
+        for (const f of rep.findings) {
+            lines.push(`• ${f}`);
+        }
+        lines.push('');
+        lines.push(`Ledger Entries Recorded: ${state.auditLedger?.entries?.length ?? 0}`);
+        lines.push('Recommendation: Pair DP-SGD (ε ≤ 3.0) with Multi-Krum or Trimmed Mean when Byzantine threats exist, and monitor minority-group accuracy alongside global accuracy.');
+        return lines.join('\n');
+    }
     if (p.includes('fairness') || p.includes('dpd') || p.includes('eod')) {
         if (m.fairness) {
             return (

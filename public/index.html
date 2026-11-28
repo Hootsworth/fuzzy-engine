@@ -77,6 +77,7 @@
                 <button type="button" class="nav-item hover-target" data-nav="feed"><span>🛰️</span> Social Feed</button>
                 <button type="button" class="nav-item hover-target" data-nav="code"><span>⌨️</span> Code Lab</button>
                 <button type="button" class="nav-item hover-target" data-nav="federated"><span>∑</span> Fed ML</button>
+                <button type="button" class="nav-item hover-target" data-nav="research"><span>🔬</span> Research Lab</button>
                 <button type="button" class="nav-item hover-target" data-nav="canvas"><span>🎨</span> Sync-Board</button>
             </div>
             <div class="user-status">
@@ -339,6 +340,77 @@
                             <button type="button" id="flResetBtn" class="btn fl-btn-sm btn-outline magnetic-btn hover-target">Reset</button>
                         </div>
                         <div class="fl-log" id="fl-log"></div>
+                    </section>
+                </div>
+            </section>
+
+            <section id="research-view" class="content-section">
+                <div class="lab-layout">
+                    <aside class="lab-panel lab-sidebar hover-target">
+                        <div>
+                            <div class="lab-kicker">CARA Reproducibility Harness</div>
+                            <h3 style="font-size: 1.35rem; line-height: 1.05;">Research Lab</h3>
+                        </div>
+                        <p style="font-weight: 700; opacity: 0.72; line-height: 1.35; font-size: 0.85rem;">Run deterministic multi-condition sweeps across aggregators, DP budgets, and non-IID skew. Export Model Cards, CSVs, and hash-chained audit bundles.</p>
+
+                        <div class="feed-divider"></div>
+                        <div class="fl-hyperparams">
+                            <label for="research-preset-select">Experiment Preset</label>
+                            <select id="research-preset-select" class="fl-select">
+                                <option value="robustness_vs_fairness">Robustness vs. Fairness</option>
+                                <option value="privacy_utility_tradeoff">Privacy–Utility–MIA Tradeoff</option>
+                                <option value="non_iid_digits">Non-IID 8x8 Digits</option>
+                            </select>
+
+                            <div class="fl-param-row">
+                                <span>Rounds: <span id="research-val-rounds">4</span></span>
+                                <input type="range" id="research-rounds-input" min="2" max="8" value="4">
+                            </div>
+                            <div class="fl-param-row">
+                                <label for="research-seed-input">Seed</label>
+                                <input type="number" id="research-seed-input" class="fl-select" value="2026" style="width: 110px;">
+                            </div>
+                        </div>
+
+                        <button type="button" id="runBenchmarkBtn" class="btn fl-btn-sm magnetic-btn hover-target" style="width: 100%;">Run Benchmark Sweep ▶</button>
+                        <div class="feed-divider"></div>
+                        <div class="lab-kicker">Responsible AI Exports</div>
+                        <button type="button" id="exportModelCardBtn" class="btn btn-outline fl-btn-sm magnetic-btn hover-target" style="width: 100%;">📄 Model Card (.md)</button>
+                        <button type="button" id="exportCsvBtn" class="btn btn-outline fl-btn-sm magnetic-btn hover-target" style="width: 100%;">📊 Results CSV (.csv)</button>
+                        <button type="button" id="exportBundleBtn" class="btn btn-outline fl-btn-sm magnetic-btn hover-target" style="width: 100%;">🔐 Audit Bundle (.json)</button>
+                        <div style="margin-top: auto; padding-top: 0.5rem;">
+                            <button type="button" id="runGovernanceReviewBtn" class="btn btn-outline fl-btn-sm magnetic-btn hover-target" style="width: 100%;">🤖 AI Governance Review</button>
+                        </div>
+                    </aside>
+
+                    <section class="lab-panel research-main-panel hover-target">
+                        <div class="lab-header">
+                            <div>
+                                <div class="lab-kicker">Seeded Multi-Condition Benchmark</div>
+                                <h2 id="research-report-title" style="font-size: 1.55rem; line-height: 1.1;">CARA Benchmark Harness</h2>
+                            </div>
+                            <div class="status-chip" id="research-status-chip">Ready</div>
+                        </div>
+
+                        <div id="research-findings" class="research-findings"></div>
+
+                        <div class="fl-chart-box" style="height: 170px;">
+                            <div class="lab-kicker" style="position: absolute; top: 8px; left: 15px;">Eval Accuracy (Blue / Amber=Min Rejected) vs Fairness DPD / MIA AUC (Pink)</div>
+                            <canvas id="researchChartCanvas" class="fl-chart-canvas"></canvas>
+                        </div>
+
+                        <div id="research-table-container" class="research-table-wrap"></div>
+
+                        <div id="audit-ledger-panel" class="research-ledger-panel">
+                            <div class="research-ledger-header">
+                                <span class="lab-kicker">SHA-256 Hash-Chained Audit Ledger</span>
+                                <div style="display: flex; gap: 0.5rem; align-items: center;">
+                                    <span class="status-chip" id="ledger-integrity-badge">Chain: Unchecked</span>
+                                    <button type="button" id="refreshLedgerBtn" class="btn btn-outline fl-btn-sm hover-target" style="padding: 0.3rem 0.7rem;">Refresh</button>
+                                </div>
+                            </div>
+                            <div id="ledger-entries-list" class="research-ledger-list"></div>
+                        </div>
                     </section>
                 </div>
             </section>

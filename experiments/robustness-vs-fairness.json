@@ -1,0 +1,25 @@
+{
+  "id": "robustness_vs_fairness",
+  "title": "Robustness vs. Minority Fairness under Byzantine Poisoning",
+  "datasetKey": "credit_fairness",
+  "rounds": 4,
+  "epochsPerRound": 8,
+  "lr": 0.1,
+  "seed": 2026,
+  "clients": [
+    { "user": "Node-1 (IID)", "skew": "iid", "isAttackerSlot": false },
+    { "user": "Node-2 (IID)", "skew": "iid", "isAttackerSlot": false },
+    { "user": "Node-3 (Maj-Heavy)", "skew": "majority_heavy", "isAttackerSlot": false },
+    { "user": "Node-4 (Min-Heavy)", "skew": "minority_heavy", "isAttackerSlot": false },
+    { "user": "Node-5 (Edge)", "skew": "iid", "isAttackerSlot": true }
+  ],
+  "runs": [
+    { "label": "FedAvg (Honest)", "method": "fedavg", "attackerMode": "honest", "dpEnabled": false },
+    { "label": "FedAvg + Poison", "method": "fedavg", "attackerMode": "gaussian_poison", "dpEnabled": false },
+    { "label": "FedProx + Poison", "method": "fedprox", "attackerMode": "gaussian_poison", "dpEnabled": false },
+    { "label": "Median + Poison", "method": "median", "attackerMode": "gaussian_poison", "dpEnabled": false },
+    { "label": "Trimmed Mean + Poison", "method": "trimmed_mean", "attackerMode": "gaussian_poison", "dpEnabled": false },
+    { "label": "Krum + Poison", "method": "krum", "attackerMode": "gaussian_poison", "dpEnabled": false },
+    { "label": "Multi-Krum + Poison", "method": "multi_krum", "attackerMode": "gaussian_poison", "dpEnabled": false }
+  ]
+}

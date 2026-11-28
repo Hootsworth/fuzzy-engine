@@ -86,7 +86,13 @@ export const state = {
     cursorMode: localStorage.getItem('pixels_cursor_mode') || 'basic',
     slmMode: localStorage.getItem('pixels_slm_mode') || 'ollama',
     ollamaHost: localStorage.getItem('pixels_ollama_host') || 'http://localhost:11434',
-    ollamaModel: localStorage.getItem('pixels_ollama_model') || 'qwen2.5-coder:latest'
+    ollamaModel: localStorage.getItem('pixels_ollama_model') || 'qwen2.5-coder:latest',
+
+    lastExperimentReport: null,
+    auditLedger: {
+        entries: [],
+        verification: null
+    }
 };
 
 export function resetSessionState() {
