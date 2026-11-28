@@ -1,0 +1,369 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Pixels - Local Node</title>
+    <link rel="stylesheet" href="/styles/main.css">
+</head>
+<body class="basic-cursor">
+    <div class="film-grain"></div>
+    <div class="cursor-dot"></div>
+    <div class="cursor-outline"></div>
+
+    <div id="login-view" class="app-view active">
+        <div class="bg-typography">PIXELS</div>
+        <div class="login-box hover-target">
+            <div class="login-brand">
+                <div class="brand-mark" aria-hidden="true"><span></span><span></span><span></span></div>
+                <h1>Pixels<span style="color: var(--accent-1);">.</span></h1>
+            </div>
+            <p class="login-subtitle">Local-first P2P research mesh</p>
+
+            <div class="login-tabs" role="tablist">
+                <button type="button" class="login-tab active hover-target" data-login-tab="join-tab">Join LAN</button>
+                <button type="button" class="login-tab hover-target" data-login-tab="host-tab">Host LAN</button>
+                <button type="button" class="login-tab hover-target" data-login-tab="direct-tab">Direct Join</button>
+            </div>
+
+            <div class="login-field-group">
+                <input id="usernameInput" type="text" class="neo-input text-input" placeholder="Your Handle (e.g. Agent 01)" required autocomplete="off" style="margin-bottom: 0;">
+            </div>
+            <select id="roleInput" class="neo-input neo-select text-input" aria-label="Classroom role" style="margin-bottom: 1rem;">
+                <option value="student">Student</option>
+                <option value="professor">Professor / Host</option>
+            </select>
+
+            <div id="login-error" class="inline-alert" role="alert" hidden></div>
+
+            <div id="join-tab" class="login-tab-content active">
+                <div class="lan-list" id="discovered-lans-list">
+                    <div class="scan-loader">
+                        <div class="scan-spinner"></div>
+                        <span class="scan-label">Scanning LAN for Servers...</span>
+                    </div>
+                </div>
+            </div>
+
+            <div id="host-tab" class="login-tab-content">
+                <form id="hostLanForm">
+                    <input id="lanHostInput" type="text" class="neo-input text-input" placeholder="LAN Server Name (e.g. Core-Net)" autocomplete="off">
+                    <button type="submit" class="btn magnetic-btn" style="width: 100%; font-size: 1.1rem; padding: 1rem;">Host LAN Server ⚡</button>
+                </form>
+            </div>
+
+            <div id="direct-tab" class="login-tab-content">
+                <form id="directJoinForm">
+                    <div style="display: flex; gap: 0.75rem; margin-bottom: 1rem;">
+                        <input id="directIpInput" type="text" class="neo-input text-input" placeholder="IP Address (e.g. 127.0.0.1)" autocomplete="off" style="flex: 2; margin-bottom: 0;">
+                        <input id="directPortInput" type="number" class="neo-input text-input" placeholder="Port" min="1" max="65535" autocomplete="off" style="flex: 1; margin-bottom: 0;">
+                    </div>
+                    <button type="submit" class="btn magnetic-btn" style="width: 100%; font-size: 1.1rem; padding: 1rem;">Connect Direct Node ↗</button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <div id="app-shell" class="app-view">
+        <nav class="sidebar" aria-label="Main navigation">
+            <div class="logo">
+                <div class="brand-lockup">
+                    <div class="brand-mark" aria-hidden="true"><span></span><span></span><span></span></div>
+                    <span>Pixels<span style="color: var(--accent-2);">.</span></span>
+                </div>
+            </div>
+            <div class="nav-list">
+                <button type="button" class="nav-item hover-target active" data-nav="chat"><span>💬</span> Comm-Link</button>
+                <button type="button" class="nav-item hover-target" data-nav="feed"><span>🛰️</span> Social Feed</button>
+                <button type="button" class="nav-item hover-target" data-nav="code"><span>⌨️</span> Code Lab</button>
+                <button type="button" class="nav-item hover-target" data-nav="federated"><span>∑</span> Fed ML</button>
+                <button type="button" class="nav-item hover-target" data-nav="canvas"><span>🎨</span> Sync-Board</button>
+            </div>
+            <div class="user-status">
+                <div>
+                    <div class="display-user" id="display-user">User</div>
+                    <div class="display-net" id="display-net">Network</div>
+                    <div class="display-net-details" id="display-net-details">Nodes: 0</div>
+                </div>
+                <div class="user-status-actions">
+                    <button type="button" id="openSettingsBtn" class="btn btn-outline hover-target magnetic-btn" style="flex: 1; padding: 0.6rem 0.4rem; font-size: 0.8rem;">⚙️ Settings</button>
+                    <button type="button" id="disconnectBtn" class="btn btn-outline hover-target magnetic-btn" style="flex: 1; padding: 0.6rem 0.4rem; font-size: 0.8rem;">Disconnect</button>
+                </div>
+            </div>
+        </nav>
+
+        <main class="main-content">
+            <section id="chat-view" class="content-section active">
+                <div class="chat-layout">
+                    <div class="groups-panel hover-target">
+                        <h3 class="panel-heading">Frequencies</h3>
+                        <button type="button" class="group-pill active hover-target" data-channel="#general"># general <span class="unread-badge" hidden>0</span></button>
+                        <button type="button" class="group-pill hover-target" data-channel="#fl-experiments"># fl-experiments <span class="unread-badge" hidden>0</span></button>
+                        <button type="button" class="group-pill hover-target" data-channel="#code-lab"># code-lab <span class="unread-badge" hidden>0</span></button>
+                        <button type="button" class="group-pill hover-target" data-channel="#audit-log"># audit-log <span class="unread-badge" hidden>0</span></button>
+                    </div>
+
+                    <div class="chat-area hover-target">
+                        <div class="chat-history" id="chat-history"></div>
+                        <form id="chatForm" class="chat-input-area">
+                            <input id="chatInput" type="text" class="chat-input text-input" placeholder="Broadcast to #general..." autocomplete="off">
+                            <button type="submit" class="btn magnetic-btn hover-target" style="padding: 1rem 1.5rem;">Send</button>
+                        </form>
+                    </div>
+                </div>
+            </section>
+
+            <section id="feed-view" class="content-section">
+                <div class="feed-layout">
+                    <aside class="feed-panel hover-target">
+                        <h3 class="panel-heading">Audience</h3>
+                        <div class="scope-toggle">
+                            <button type="button" class="scope-chip active hover-target" data-feed-scope="broadcast">Broadcast</button>
+                            <button type="button" class="scope-chip hover-target" data-feed-scope="personal">Targeted</button>
+                        </div>
+                        <input id="feedRecipient" class="feed-input text-input" type="text" placeholder="Recipient handle" style="margin-bottom: 1rem; display: none;" autocomplete="off">
+                        <div id="feedDropzone" class="feed-dropzone">
+                            <strong style="text-transform: uppercase; font-size: 0.8rem;">LAN Airdrop</strong>
+                            <span style="font-weight: 600; opacity: 0.75;">Drop images, PDFs, or files here (max 5 MB) to attach.</span>
+                        </div>
+                        <div class="feed-divider"></div>
+                        <div class="feed-stats">
+                            <div class="stat-tile">
+                                <span>Live lane</span>
+                                <strong>Multicast feed</strong>
+                                <small>Posts arrive across connected LAN peers.</small>
+                            </div>
+                            <div class="stat-tile" style="background: var(--accent-3); color: var(--text-color);">
+                                <span>Targeted lane</span>
+                                <strong>Mesh-Filtered Post</strong>
+                                <small>Filtered to handle on UI (E2E encryption in Phase 2).</small>
+                            </div>
+                        </div>
+                    </aside>
+
+                    <section class="feed-panel hover-target feed-stream-panel">
+                        <div class="feed-stream-header">
+                            <div>
+                                <h2 style="font-size: 2rem; line-height: 1;">Social Feed</h2>
+                                <p style="font-weight: 700; opacity: 0.65; text-transform: uppercase;">LAN posts, file drops, and targeted pings</p>
+                            </div>
+                            <div class="attachment-chip">Live mesh room: <span id="feed-room-label">local</span></div>
+                        </div>
+                        <div class="feed-stream" id="feed-stream"></div>
+                    </section>
+
+                    <aside class="feed-panel hover-target">
+                        <h3 class="panel-heading">Airdrop Composer</h3>
+                        <form id="feedForm" class="feed-form">
+                            <textarea id="feedInput" class="feed-textarea text-input" placeholder="Share a status, image, note, or file..." autocomplete="off"></textarea>
+                            <input id="feedFileInput" class="feed-input" type="file" accept="image/png,image/jpeg,image/gif,image/webp,application/pdf,text/plain,.csv,.json,.md">
+                            <div id="feed-error" class="inline-alert" role="alert" hidden></div>
+                            <div id="feedAttachmentPreview" class="feed-attachment"></div>
+                            <button type="submit" class="btn magnetic-btn hover-target" style="width: 100%;">Send Airdrop</button>
+                        </form>
+                    </aside>
+                </div>
+            </section>
+
+            <section id="code-view" class="content-section">
+                <div class="lab-layout">
+                    <aside class="lab-panel lab-sidebar hover-target">
+                        <div>
+                            <div class="lab-kicker">Classroom Mesh</div>
+                            <h3 style="font-size: 1.35rem; line-height: 1.05;">Live Editors</h3>
+                        </div>
+                        <div class="status-chip" id="code-role-chip">Student</div>
+                        <div class="editor-list" id="editor-list"></div>
+                        <div style="margin-top: auto; padding-top: 1rem;">
+                            <button type="button" class="btn btn-outline hover-target magnetic-btn" data-toggle-ai style="width: 100%; font-size: 0.85rem;">🤖 AI Assistant</button>
+                        </div>
+                    </aside>
+
+                    <section class="lab-panel hover-target" style="min-width: 0; display: flex; flex-direction: column;">
+                        <div class="lab-header">
+                            <div>
+                                <div class="lab-kicker" id="editor-owner-label">Student Workspace &amp; Host Shadow</div>
+                                <h2 style="font-size: 1.8rem; line-height: 1;" id="editor-title">Collaborative Code Lab</h2>
+                            </div>
+                            <div style="display: flex; gap: 0.5rem; align-items: center;">
+                                <div class="status-chip" id="editor-access-label">Active</div>
+                                <button type="button" class="btn btn-outline hover-target magnetic-btn" data-toggle-ai style="padding: 0.5rem 0.9rem; font-size: 0.8rem;">🤖 SLM Assistant</button>
+                            </div>
+                        </div>
+
+                        <div id="code-workspace-container" class="dual-editor-grid"></div>
+                    </section>
+                </div>
+            </section>
+
+            <section id="federated-view" class="content-section">
+                <div class="lab-layout">
+                    <aside class="lab-panel lab-sidebar hover-target">
+                        <div>
+                            <div class="lab-kicker">LAN Federated Learning</div>
+                            <h3 style="font-size: 1.35rem; line-height: 1.05;">Practice FL Path</h3>
+                        </div>
+                        <div class="status-chip" id="fl-role-chip">Student Node</div>
+                        <p style="font-weight: 700; opacity: 0.72; line-height: 1.35; font-size: 0.85rem;">Train local models on private browser data. Share parameter updates over LAN mesh without exposing raw samples.</p>
+
+                        <div class="feed-divider"></div>
+                        <div class="lab-kicker">1. Select Dataset Path</div>
+                        <div class="fl-dataset-grid">
+                            <button type="button" class="fl-dataset-card active hover-target" id="dataset-card-salary" data-fl-dataset="salary">
+                                <span class="fl-dataset-title">📈 Salary</span>
+                                <span class="fl-dataset-desc">Linear Reg (MSE)</span>
+                            </button>
+                            <button type="button" class="fl-dataset-card hover-target" id="dataset-card-churn" data-fl-dataset="churn">
+                                <span class="fl-dataset-title">⚡ Churn</span>
+                                <span class="fl-dataset-desc">2D Logistic (BCE)</span>
+                            </button>
+                            <button type="button" class="fl-dataset-card fl-dataset-locked hover-target" id="dataset-card-digits" data-fl-dataset="digits" title="Neural Net training arrives in Phase 2">
+                                <span class="fl-dataset-title">🔢 Digits</span>
+                                <span class="fl-dataset-desc">Phase 2 · Neural Net</span>
+                            </button>
+                        </div>
+
+                        <div class="feed-divider"></div>
+                        <div class="lab-kicker">2. Hyperparameters</div>
+                        <div class="fl-hyperparams">
+                            <div class="fl-param-row">
+                                <span>Epochs: <span id="fl-val-epochs">5</span></span>
+                                <input type="range" id="fl-param-epochs" min="1" max="20" value="5">
+                            </div>
+                            <div class="fl-param-row">
+                                <span>Learn Rate: <span id="fl-val-lr">0.01</span></span>
+                                <input type="range" id="fl-param-lr" min="0.002" max="0.025" step="0.001" value="0.01">
+                            </div>
+                            <div class="fl-param-row">
+                                <span title="Clips update L2 norm and adds Gaussian noise (Demo; full (ε,δ)-DP accountant in Phase 2)">Clipped Noise: <span id="fl-val-dp">Off</span></span>
+                                <input type="checkbox" id="fl-param-dp">
+                            </div>
+                        </div>
+
+                        <div style="margin-top: auto; padding-top: 1rem;">
+                            <button type="button" class="btn btn-outline hover-target magnetic-btn" data-toggle-ai style="width: 100%; font-size: 0.85rem;">🤖 FL AI Tutor</button>
+                        </div>
+                    </aside>
+
+                    <section class="lab-panel hover-target" style="min-width: 0; display: flex; flex-direction: column;">
+                        <div class="fl-pipeline-stepper">
+                            <div class="fl-step active" id="fl-step-1"><span class="fl-step-num">1</span> Pick Data</div>
+                            <div style="opacity: 0.3;">➔</div>
+                            <div class="fl-step" id="fl-step-2"><span class="fl-step-num">2</span> Local Train</div>
+                            <div style="opacity: 0.3;">➔</div>
+                            <div class="fl-step" id="fl-step-3"><span class="fl-step-num">3</span> Share Update</div>
+                            <div style="opacity: 0.3;">➔</div>
+                            <div class="fl-step" id="fl-step-4"><span class="fl-step-num">4</span> FedAvg Aggregation</div>
+                        </div>
+
+                        <div class="lab-header">
+                            <div>
+                                <div class="lab-kicker" id="fl-dataset-label">Dataset Path: Salary Predictor (Linear Regression)</div>
+                                <h2 style="font-size: 1.8rem; line-height: 1;">FL Global Round <span id="fl-round">0</span></h2>
+                            </div>
+                            <div class="status-chip" id="fl-sample-label">100 Private Samples</div>
+                        </div>
+
+                        <div class="metric-grid">
+                            <div class="metric-card"><span class="lab-kicker" id="fl-weight-label">Model Weight (w)</span><strong id="fl-weight">0.1000</strong></div>
+                            <div class="metric-card"><span class="lab-kicker">Model Bias (b)</span><strong id="fl-bias">0.1000</strong></div>
+                            <div class="metric-card"><span class="lab-kicker" id="fl-loss-label">Local Loss (MSE)</span><strong id="fl-loss">--</strong></div>
+                        </div>
+
+                        <div class="fl-chart-box">
+                            <div class="lab-kicker" style="position: absolute; top: 10px; left: 15px;">Training Loss Curve (Per Epoch)</div>
+                            <canvas id="flLossCanvas" class="fl-chart-canvas"></canvas>
+                        </div>
+
+                        <div class="fl-controls">
+                            <button type="button" id="flTrainBtn" class="btn magnetic-btn hover-target">Train + Share Update 🚀</button>
+                            <button type="button" id="flAggregateBtn" class="btn btn-outline magnetic-btn hover-target">Aggregate Round (FedAvg) ⚡</button>
+                            <button type="button" id="flResetBtn" class="btn btn-outline magnetic-btn hover-target">Reset Model</button>
+                        </div>
+                        <div class="fl-log" id="fl-log"></div>
+                    </section>
+                </div>
+            </section>
+
+            <section id="canvas-view" class="content-section">
+                <div class="canvas-toolbar hover-target">
+                    <button type="button" class="tool-btn hover-target active" data-draw-color="#1a1a1a" style="background: #1a1a1a;" aria-label="Black brush"></button>
+                    <button type="button" class="tool-btn hover-target" data-draw-color="#ff90e8" style="background: #ff90e8;" aria-label="Pink brush"></button>
+                    <button type="button" class="tool-btn hover-target" data-draw-color="#ffc900" style="background: #ffc900;" aria-label="Yellow brush"></button>
+                    <button type="button" class="tool-btn hover-target" data-draw-color="#90e8ff" style="background: #90e8ff;" aria-label="Blue brush"></button>
+                    <button type="button" class="tool-btn hover-target" data-draw-color="#c9ff90" style="background: #c9ff90;" aria-label="Green brush"></button>
+                    <div class="toolbar-divider"></div>
+                    <button type="button" id="clearCanvasBtn" class="action-btn hover-target magnetic-btn">Clear Board</button>
+                </div>
+                <canvas id="syncCanvas"></canvas>
+            </section>
+        </main>
+    </div>
+
+    <!-- SETTINGS MODAL -->
+    <div id="settings-modal" class="modal-overlay" role="dialog" aria-modal="true" aria-labelledby="settingsModalTitle">
+        <div class="settings-card hover-target">
+            <div style="display: flex; align-items: center; justify-content: space-between;">
+                <h2 id="settingsModalTitle" style="font-size: 1.8rem; line-height: 1;">App Settings ⚙️</h2>
+                <button type="button" id="closeSettingsBtn" class="action-btn hover-target" style="font-size: 1.4rem;" aria-label="Close settings">✕</button>
+            </div>
+
+            <div class="settings-row">
+                <label>Cursor Style</label>
+                <div class="settings-toggle-group">
+                    <button type="button" class="settings-btn-chip" id="cursor-btn-circle" data-cursor-mode="circle">Dynamic Circle</button>
+                    <button type="button" class="settings-btn-chip active" id="cursor-btn-basic" data-cursor-mode="basic">Basic System Cursor</button>
+                </div>
+            </div>
+
+            <div class="settings-row">
+                <label>Small Language Model (SLM) Provider</label>
+                <div class="settings-toggle-group">
+                    <button type="button" class="settings-btn-chip active" id="slm-btn-ollama" data-slm-mode="ollama">Ollama Local</button>
+                    <button type="button" class="settings-btn-chip" id="slm-btn-offline" data-slm-mode="offline">Built-in Offline SLM</button>
+                </div>
+            </div>
+
+            <div id="ollama-settings-group" class="settings-row">
+                <label for="ollamaHostInput">Ollama Base URL (Loopback Only)</label>
+                <input id="ollamaHostInput" type="text" class="neo-input text-input" value="http://localhost:11434" style="margin-bottom: 0.5rem;">
+                <label for="ollamaModelInput">Ollama Model Name</label>
+                <input id="ollamaModelInput" type="text" class="neo-input text-input" value="qwen2.5-coder:latest" placeholder="e.g. qwen2.5-coder, llama3.2, phi3" style="margin-bottom: 0.5rem;">
+                <button type="button" id="testOllamaBtn" class="btn btn-outline hover-target magnetic-btn" style="padding: 0.6rem; font-size: 0.85rem;">Test Ollama Connection</button>
+                <div id="ollama-test-status" style="font-size: 0.8rem; font-weight: 700; opacity: 0.7;"></div>
+            </div>
+
+            <button type="button" id="saveSettingsBtn" class="btn magnetic-btn hover-target" style="width: 100%; margin-top: 0.5rem;">Save &amp; Close</button>
+        </div>
+    </div>
+
+    <!-- AI ASSISTANT DRAWER -->
+    <aside id="ai-assistant-drawer" class="ai-drawer" aria-label="SLM AI Assistant">
+        <div class="ai-header">
+            <div>
+                <h3 style="font-size: 1.2rem; line-height: 1;">SLM AI Assistant</h3>
+                <small style="opacity: 0.8; font-weight: 700; text-transform: uppercase;" id="ai-mode-label">Mode: Ollama Local</small>
+            </div>
+            <button type="button" id="closeAiDrawerBtn" class="action-btn hover-target" style="color: #fff; font-size: 1.4rem;" aria-label="Close AI drawer">✕</button>
+        </div>
+        <div class="ai-body" id="ai-chat-body">
+            <div class="ai-msg assistant">
+                Hello! I am your local SLM assistant for Coding, Federated Learning, and P2P mesh networking. Ask me anything or pick a quick prompt below!
+            </div>
+        </div>
+        <div class="ai-footer">
+            <div class="ai-chip-bar">
+                <button type="button" class="ai-chip" data-ai-prompt="Explain how FedAvg works in this app">💡 Explain FedAvg</button>
+                <button type="button" class="ai-chip" data-ai-prompt="Help me debug local FL loss issue">📉 Debug FL Loss</button>
+                <button type="button" class="ai-chip" data-ai-prompt="Suggest JavaScript code for client node">⌨️ Code Snippet</button>
+            </div>
+            <form id="aiPromptForm" style="display: flex; gap: 0.5rem;">
+                <input id="aiPromptInput" type="text" class="ai-prompt-input text-input" placeholder="Ask AI Assistant..." autocomplete="off">
+                <button type="submit" class="btn magnetic-btn hover-target" style="padding: 0.7rem 1.1rem; font-size: 0.9rem;">Send</button>
+            </form>
+        </div>
+    </aside>
+
+    <script type="module" src="/js/app.js"></script>
+</body>
+</html>
