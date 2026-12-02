@@ -19,7 +19,7 @@ import {
     updateFlUI
 } from './federated.js';
 import { initCanvas, resizeCanvas, clearCanvasLocal, remoteDraw, updateRemoteCursor } from './canvas.js';
-import { initAiAssistant } from './aiAssistant.js';
+import { initAiAssistant, syncAiDetectionBadge } from './aiAssistant.js';
 import { initResearchLab, drawResearchChart, refreshAuditLedger, renderAuditLedger } from './researchLab.js';
 
 function showLoginError(msg) {
@@ -34,14 +34,25 @@ function showLoginError(msg) {
     }
 }
 
+function setRoleSelection(role) {
+    const cleanRole = role === 'professor' ? 'professor' : 'student';
+    state.role = cleanRole;
+    const roleInput = document.getElementById('roleInput');
+    if (roleInput) roleInput.value = cleanRole;
+    document.querySelectorAll('[data-role-choice]').forEach((btn) => {
+        const active = btn.dataset.roleChoice === cleanRole;
+        btn.classList.toggle('active', active);
+        btn.setAttribute('aria-pressed', active ? 'true' : 'false');
+    });
+}
+
 function setLoginTab(tabId, btn) {
     document.querySelectorAll('.login-tab').forEach((el) => el.classList.remove('active'));
     btn.classList.add('active');
     document.querySelectorAll('.login-tab-content').forEach((el) => el.classList.remove('active'));
     document.getElementById(tabId)?.classList.add('active');
     if (tabId === 'host-tab') {
-        const roleInput = document.getElementById('roleInput');
-        if (roleInput) roleInput.value = 'professor';
+        setRoleSelection('professor');
     }
     showLoginError('');
 }
@@ -111,28 +122,20 @@ function navigate(sectionId, navElement) {
 function updateSettingsUI() {
     document.getElementById('cursor-btn-circle')?.classList.toggle('active', state.cursorMode === 'circle');
     document.getElementById('cursor-btn-basic')?.classList.toggle('active', state.cursorMode === 'basic');
-    document.getElementById('slm-btn-ollama')?.classList.toggle('active', state.slmMode === 'ollama');
-    document.getElementById('slm-btn-offline')?.classList.toggle('active', state.slmMode === 'offline');
 
-    const ollamaGroup = document.getElementById('ollama-settings-group');
-    if (ollamaGroup) ollamaGroup.style.display = state.slmMode === 'ollama' ? 'flex' : 'none';
-
-    const hostInput = document.getElementById('ollamaHostInput');
-    if (hostInput) hostInput.value = state.ollamaHost;
-
-    const modelInput = document.getElementById('ollamaModelInput');
-    if (modelInput) modelInput.value = state.ollamaModel;
-
-    const aiLabel = document.getElementById('ai-mode-label');
-    if (aiLabel) {
-        aiLabel.textContent = state.slmMode === 'ollama'
-            ? `Mode: Ollama (${state.ollamaModel})`
-            : 'Mode: Built-in Offline SLM';
+    const keyInput = document.getElementById('aiApiKeyInput');
+    if (keyInput && keyInput.value !== state.aiApiKey) {
+        keyInput.value = state.aiApiKey;
+    }
+    const loginKeyInput = document.getElementById('loginApiKeyInput');
+    if (loginKeyInput && loginKeyInput.value !== state.aiApiKey) {
+        loginKeyInput.value = state.aiApiKey;
     }
 }
 
 function openSettingsModal() {
     updateSettingsUI();
+    syncAiDetectionBadge(state.aiApiKey);
     document.getElementById('settings-modal')?.classList.add('active');
 }
 
@@ -161,62 +164,82 @@ function initSettings() {
         });
     });
 
-    document.querySelectorAll('[data-slm-mode]').forEach((btn) => {
-        btn.addEventListener('click', () => {
-            state.slmMode = btn.dataset.slmMode;
-            updateSettingsUI();
-        });
+    const keyInput = document.getElementById('aiApiKeyInput');
+    keyInput?.addEventListener('input', () => {
+        const val = keyInput.value.trim();
+        state.aiApiKey = val;
+        localStorage.setItem('pixels_ai_api_key', val);
+        const loginKeyInput = document.getElementById('loginApiKeyInput');
+        if (loginKeyInput) loginKeyInput.value = val;
+        syncAiDetectionBadge(val);
+    });
+
+    document.getElementById('toggleApiKeyVisibilityBtn')?.addEventListener('click', () => {
+        if (!keyInput) return;
+        const isHidden = keyInput.type === 'password';
+        keyInput.type = isHidden ? 'text' : 'password';
+        const btn = document.getElementById('toggleApiKeyVisibilityBtn');
+        if (btn) btn.textContent = isHidden ? 'Hide' : 'Show';
+    });
+
+    document.getElementById('clearApiKeyBtn')?.addEventListener('click', () => {
+        state.aiApiKey = '';
+        localStorage.removeItem('pixels_ai_api_key');
+        if (keyInput) keyInput.value = '';
+        const loginKeyInput = document.getElementById('loginApiKeyInput');
+        if (loginKeyInput) loginKeyInput.value = '';
+        const statusDiv = document.getElementById('ai-test-status');
+        if (statusDiv) statusDiv.textContent = '';
+        syncAiDetectionBadge('');
     });
 
     document.getElementById('saveSettingsBtn')?.addEventListener('click', () => {
-        const hostVal = document.getElementById('ollamaHostInput')?.value.trim() || 'http://localhost:11434';
-        const modelVal = document.getElementById('ollamaModelInput')?.value.trim() || 'qwen2.5-coder:latest';
-        state.ollamaHost = hostVal;
-        state.ollamaModel = modelVal;
-
+        const val = document.getElementById('aiApiKeyInput')?.value.trim() || '';
+        state.aiApiKey = val;
         localStorage.setItem('pixels_cursor_mode', state.cursorMode);
-        localStorage.setItem('pixels_slm_mode', state.slmMode);
-        localStorage.setItem('pixels_ollama_host', state.ollamaHost);
-        localStorage.setItem('pixels_ollama_model', state.ollamaModel);
+        localStorage.setItem('pixels_ai_api_key', val);
+        const loginKeyInput = document.getElementById('loginApiKeyInput');
+        if (loginKeyInput) loginKeyInput.value = val;
 
         applyCursorMode();
         updateSettingsUI();
+        syncAiDetectionBadge(val);
         closeSettingsModal();
     });
 
-    document.getElementById('testOllamaBtn')?.addEventListener('click', async () => {
-        const statusDiv = document.getElementById('ollama-test-status');
+    document.getElementById('testAiKeyBtn')?.addEventListener('click', async () => {
+        const statusDiv = document.getElementById('ai-test-status');
         if (!statusDiv) return;
-        statusDiv.textContent = 'Testing Ollama connection...';
+        statusDiv.textContent = 'Detecting & verifying API key...';
         statusDiv.style.color = 'var(--text-color)';
 
-        const host = document.getElementById('ollamaHostInput')?.value.trim();
-        const model = document.getElementById('ollamaModelInput')?.value.trim();
+        const apiKey = document.getElementById('aiApiKeyInput')?.value.trim() || '';
 
         try {
-            const res = await fetch('/api/ollama/generate', {
+            const res = await fetch('/api/ai/detect', {
                 method: 'POST',
                 headers: {
                     'Content-Type': 'application/json',
                     'X-Pixels-Token': state.sessionToken
                 },
-                body: JSON.stringify({ host, model, prompt: 'Reply with OK.' })
+                body: JSON.stringify({ apiKey, verify: true })
             });
             const data = await res.json();
             clear(statusDiv);
-            if (!res.ok || data.error) {
+            if (!res.ok || !data.ok) {
                 statusDiv.appendChild(createIcon('alert', 14));
-                statusDiv.appendChild(document.createTextNode(` ${data.error || res.statusText}`));
+                statusDiv.appendChild(document.createTextNode(` ${data.message || data.error || res.statusText}`));
                 statusDiv.style.color = '#b91c1c';
             } else {
                 statusDiv.appendChild(createIcon('check', 14));
-                statusDiv.appendChild(document.createTextNode(` Connected to Ollama (${model})!`));
+                statusDiv.appendChild(document.createTextNode(` ${data.message}`));
                 statusDiv.style.color = '#15803d';
+                syncAiDetectionBadge(apiKey);
             }
         } catch (err) {
             clear(statusDiv);
             statusDiv.appendChild(createIcon('alert', 14));
-            statusDiv.appendChild(document.createTextNode(` Connection failed: ${err.message}`));
+            statusDiv.appendChild(document.createTextNode(` Verification failed: ${err.message}`));
             statusDiv.style.color = '#b91c1c';
         }
     });
@@ -229,6 +252,7 @@ function handleBackendMessage(data) {
     switch (data.type) {
         case 'STATUS':
             updateNodeStatus(data.payload);
+            syncAiDetectionBadge(state.aiApiKey);
             break;
         case 'DISCOVERED_LANS':
             state.discoveredLans = data.payload?.lans || [];
@@ -259,6 +283,25 @@ function handleBackendMessage(data) {
 }
 
 function initLogin() {
+    document.querySelectorAll('[data-role-choice]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+            setRoleSelection(btn.dataset.roleChoice);
+        });
+    });
+
+    const loginKeyInput = document.getElementById('loginApiKeyInput');
+    if (loginKeyInput) {
+        loginKeyInput.value = state.aiApiKey;
+        loginKeyInput.addEventListener('input', () => {
+            const val = loginKeyInput.value.trim();
+            state.aiApiKey = val;
+            localStorage.setItem('pixels_ai_api_key', val);
+            const settingsInput = document.getElementById('aiApiKeyInput');
+            if (settingsInput) settingsInput.value = val;
+            syncAiDetectionBadge(val);
+        });
+    }
+
     document.querySelectorAll('.login-tab[data-login-tab]').forEach((btn) => {
         btn.addEventListener('click', () => {
             setLoginTab(btn.dataset.loginTab, btn);
@@ -271,19 +314,17 @@ function initLogin() {
         const lanName = document.getElementById('lanHostInput')?.value.trim() || '';
 
         if (!handle) {
-            showLoginError('Please enter your Handle first.');
+            showLoginError('Please enter your name or handle first.');
             return;
         }
         if (!lanName) {
-            showLoginError('Please enter a LAN Server Name.');
+            showLoginError('Please give your room a name.');
             return;
         }
 
         showLoginError('');
         state.username = handle;
-        state.role = 'professor';
-        const roleInput = document.getElementById('roleInput');
-        if (roleInput) roleInput.value = 'professor';
+        setRoleSelection('professor');
 
         sendLocal({
             type: 'START_LAN_SERVER',

@@ -14,6 +14,7 @@ const { createDiscoveryService } = require('./discovery');
 const { createMeshManager } = require('./mesh');
 const { createAuditLedger } = require('./ledger');
 const { detectCompilers, executeCode } = require('./codeRunner');
+const { generateWithAutoDetect, verifyApiKey } = require('./aiRouter');
 
 function constantTimeTokenMatch(expected, candidate) {
     if (typeof candidate !== 'string' || candidate.length !== expected.length) {
@@ -264,6 +265,42 @@ async function createAppServer(options = {}) {
                 ok: result.ok,
                 phase: result.phase,
                 exitCode: result.exitCode
+            });
+            res.json(result);
+        } catch (err) {
+            res.status(400).json({ error: err.message });
+        }
+    });
+
+    app.post('/api/ai/detect', async (req, res) => {
+        const providedToken = req.get('X-Pixels-Token');
+        if (!constantTimeTokenMatch(sessionToken, providedToken)) {
+            return res.status(403).json({ error: 'Unauthorized local API request.' });
+        }
+        const info = await verifyApiKey({
+            apiKey: req.body?.apiKey,
+            verify: Boolean(req.body?.verify)
+        });
+        res.json(info);
+    });
+
+    app.post('/api/ai/generate', async (req, res) => {
+        const providedToken = req.get('X-Pixels-Token');
+        if (!constantTimeTokenMatch(sessionToken, providedToken)) {
+            return res.status(403).json({ error: 'Unauthorized local API request.' });
+        }
+
+        try {
+            const result = await generateWithAutoDetect({
+                apiKey: req.body?.apiKey,
+                prompt: req.body?.prompt,
+                system: req.body?.system,
+                offlineFallbackText: req.body?.offlineFallbackText
+            });
+            appendAudit('AI_QUERY', username || 'local', {
+                provider: result.provider,
+                modelLabel: result.modelLabel,
+                detectionMethod: result.detectionMethod
             });
             res.json(result);
         } catch (err) {

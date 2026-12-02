@@ -170,84 +170,243 @@ h1, h2, h3, h4 {
     opacity: 1;
 }
 
-/* --- LOGIN VIEW --- */
+/* --- LOGIN VIEW (Human-Friendly Split Onboarding) --- */
 #login-view {
     align-items: center;
     justify-content: center;
     position: relative;
-    background: var(--text-color);
-    color: var(--bg-color);
-}
-.bg-typography {
-    position: absolute;
-    top: 50%;
-    left: 50%;
-    transform: translate(-50%, -50%);
-    font-size: 20vw;
-    font-weight: 800;
-    color: rgba(255,255,255,0.03);
-    white-space: nowrap;
-    user-select: none;
-    pointer-events: none;
-    line-height: 0.8;
-    text-align: center;
-}
-.login-box {
-    width: 100%;
-    max-width: 450px;
-    background: var(--bg-color);
+    background-color: var(--bg-color);
+    background-image:
+        radial-gradient(circle at 12% 18%, rgba(255, 144, 232, 0.22), transparent 38%),
+        radial-gradient(circle at 88% 82%, rgba(144, 232, 255, 0.28), transparent 42%),
+        radial-gradient(rgba(26, 26, 26, 0.08) 1px, transparent 1px);
+    background-size: 100% 100%, 100% 100%, 24px 24px;
     color: var(--text-color);
-    padding: 3rem;
-    border-radius: 40px;
-    border: 4px solid var(--text-color);
-    box-shadow: 20px 20px 0px var(--accent-4);
+    padding: 2rem;
+    overflow-y: auto;
+}
+.login-shell {
+    width: 100%;
+    max-width: 980px;
+    display: grid;
+    grid-template-columns: 1.05fr 1fr;
+    gap: 2.5rem;
+    align-items: center;
     position: relative;
     z-index: 2;
-    transition: transform 0.4s var(--spring);
 }
-.login-box:hover {
-    transform: translate(-5px, -5px);
-}
-.login-box h1 {
-    font-size: 3.5rem;
-    line-height: 1;
-    margin-bottom: 0.5rem;
+.login-hero {
+    display: flex;
+    flex-direction: column;
+    gap: 1.25rem;
+    padding-right: 0.5rem;
 }
 .login-brand {
     display: flex;
     align-items: center;
-    gap: 1rem;
-    margin-bottom: 1rem;
+    gap: 0.9rem;
 }
-.login-subtitle {
-    opacity: 0.7;
+.login-brand h1 {
+    font-size: 2.75rem;
+    line-height: 1;
+}
+.login-hero-headline {
+    font-size: 2.35rem;
+    line-height: 1.08;
+    font-weight: 800;
+    letter-spacing: -1px;
+}
+.login-hero-copy {
+    font-size: 1.02rem;
+    line-height: 1.5;
     font-weight: 600;
-    margin-bottom: 1.5rem;
+    opacity: 0.78;
+    max-width: 44ch;
+}
+.login-feature-list {
+    display: flex;
+    flex-direction: column;
+    gap: 0.7rem;
+}
+.login-feature-card {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.8rem;
+    background: #fff;
+    border: 3px solid var(--text-color);
+    border-radius: 18px;
+    padding: 0.85rem 1rem;
+    box-shadow: 4px 4px 0px var(--text-color);
+}
+.login-feature-icon {
+    width: 34px;
+    height: 34px;
+    border-radius: 10px;
+    border: 2px solid var(--text-color);
+    background: var(--accent-4);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+}
+.login-feature-card:nth-child(2) .login-feature-icon {
+    background: var(--accent-3);
+}
+.login-feature-card:nth-child(3) .login-feature-icon {
+    background: var(--accent-1);
+}
+.login-feature-card strong {
+    display: block;
+    font-size: 0.92rem;
+    font-weight: 800;
+}
+.login-feature-card span {
+    display: block;
+    font-size: 0.8rem;
+    font-weight: 600;
+    opacity: 0.7;
+    margin-top: 0.15rem;
+}
+.login-trust-strip {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    font-size: 0.78rem;
+    font-weight: 800;
     text-transform: uppercase;
+    opacity: 0.65;
+}
+.login-box {
+    width: 100%;
+    background: #fff;
+    color: var(--text-color);
+    padding: 2rem;
+    border-radius: 30px;
+    border: 4px solid var(--text-color);
+    box-shadow: 14px 14px 0px var(--accent-4);
+    position: relative;
+    z-index: 2;
+}
+.login-step-label {
+    display: block;
+    font-size: 0.76rem;
+    font-weight: 800;
+    text-transform: uppercase;
+    opacity: 0.68;
+    margin-bottom: 0.45rem;
+    letter-spacing: 0.04em;
 }
 .login-field-group {
     margin-bottom: 1rem;
     text-align: left;
 }
+.role-card-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0.65rem;
+    margin-bottom: 1.15rem;
+}
+.role-card-btn {
+    text-align: left;
+    border: 3px solid var(--text-color);
+    border-radius: 16px;
+    background: var(--bg-color);
+    padding: 0.75rem 0.85rem;
+    font-family: inherit;
+    transition: transform 0.2s var(--spring), box-shadow 0.2s var(--spring), background 0.2s;
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+}
+.role-card-btn:hover {
+    transform: translate(-2px, -2px);
+    box-shadow: 4px 4px 0px var(--text-color);
+}
+.role-card-btn.active {
+    background: var(--accent-2);
+    box-shadow: 4px 4px 0px var(--text-color);
+}
+.role-card-title {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    font-size: 0.9rem;
+    font-weight: 800;
+}
+.role-card-btn small {
+    font-size: 0.74rem;
+    font-weight: 600;
+    opacity: 0.75;
+    line-height: 1.25;
+}
+.login-ai-details {
+    margin-top: 1rem;
+    border: 2px solid var(--text-color);
+    border-radius: 16px;
+    background: var(--bg-color);
+    padding: 0.7rem 0.9rem;
+}
+.login-ai-details summary {
+    font-size: 0.82rem;
+    font-weight: 800;
+    display: flex;
+    align-items: center;
+    gap: 0.45rem;
+    list-style: none;
+}
+.login-ai-details summary::-webkit-details-marker {
+    display: none;
+}
+.login-ai-body {
+    margin-top: 0.7rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.45rem;
+}
+.ai-detected-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    border: 2px solid var(--text-color);
+    border-radius: 12px;
+    background: #fff;
+    padding: 0.45rem 0.7rem;
+    font-size: 0.78rem;
+    font-weight: 700;
+}
+.key-input-row {
+    display: flex;
+    gap: 0.5rem;
+    align-items: center;
+}
+@media (max-width: 860px) {
+    .login-shell {
+        grid-template-columns: 1fr;
+        gap: 1.5rem;
+    }
+    .login-hero-headline {
+        font-size: 1.85rem;
+    }
+}
 .neo-input {
     width: 100%;
     background: #fff;
     border: 3px solid var(--text-color);
-    padding: 1.2rem;
-    font-size: 1.1rem;
+    padding: 0.95rem 1.05rem;
+    font-size: 1rem;
     font-family: inherit;
     font-weight: 600;
     border-radius: 15px;
     outline: none;
     transition: box-shadow 0.3s var(--spring), transform 0.3s var(--spring);
-    margin-bottom: 1.5rem;
+    margin-bottom: 1rem;
 }
 .neo-select {
     appearance: none;
 }
 .neo-input:focus {
     box-shadow: 6px 6px 0px var(--accent-3);
-    transform: translate(-3px, -3px);
+    transform: translate(-2px, -2px);
 }
 
 /* --- APP SHELL --- */

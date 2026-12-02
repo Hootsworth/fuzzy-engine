@@ -3,7 +3,7 @@ import { el, renderFormattedText } from './dom.js';
 
 function buildSystemContext() {
     const parts = [
-        `You are the local SLM research assistant inside Pixels (user: ${state.username || 'local'}, role: ${state.role}, active tab: ${state.activeView}).`
+        `You are the AI assistant inside Pixels (user: ${state.username || 'local'}, role: ${state.role}, active tab: ${state.activeView}).`
     ];
 
     if (state.activeView === 'federated') {
@@ -32,7 +32,7 @@ function buildSystemContext() {
     } else if (state.activeView === 'code') {
         const hostSnippet = (state.hostCodeBuffer || '').slice(0, 1500);
         const studentSnippet = (state.studentCodeBuffer || '').slice(0, 1500);
-        parts.push(`Host Code Buffer:\n${hostSnippet}\n\nStudent Code Buffer:\n${studentSnippet}`);
+        parts.push(`Active Language: ${state.codeLanguage}\n\nHost Code Buffer:\n${hostSnippet}\n\nStudent Code Buffer:\n${studentSnippet}`);
     }
 
     return parts.join('\n\n');
@@ -103,7 +103,56 @@ function generateOfflineAiResponse(prompt) {
             '3. Check if an aggressive Byzantine behavior (sign_flip / gaussian_poison) is active.'
         );
     }
-    return `[Built-in Offline SLM]: Processed "${prompt}" for active view "${state.activeView}". Switch to Ollama Local in Settings for full local LLM inference at ${state.ollamaHost}.`;
+    return `[Built-in Offline Backup]: Processed "${prompt}" for active view "${state.activeView}". Paste any OpenAI, Gemini, or Meta API key in Settings (or on Sign-In) for automatic model routing.`;
+}
+
+function updateAiModeLabels(detected) {
+    const labelText = detected?.modelLabel
+        ? `Auto Model: ${detected.modelLabel}`
+        : 'Auto Model: Local Backup';
+
+    const drawerLabel = document.getElementById('ai-mode-label');
+    if (drawerLabel) drawerLabel.textContent = labelText;
+
+    const settingsBadge = document.getElementById('ai-detected-badge');
+    if (settingsBadge) {
+        settingsBadge.textContent = detected?.message || labelText;
+    }
+
+    const loginBadge = document.getElementById('login-ai-badge');
+    if (loginBadge) {
+        loginBadge.textContent = detected?.message || labelText;
+    }
+}
+
+export async function syncAiDetectionBadge(apiKey = state.aiApiKey) {
+    if (!state.sessionToken) {
+        const hasKey = Boolean(typeof apiKey === 'string' && apiKey.trim());
+        updateAiModeLabels({
+            modelLabel: hasKey ? 'Auto-Detect Pending' : 'Local Backup (No API Key)',
+            message: hasKey
+                ? 'API key ready; provider & model will auto-detect.'
+                : 'No API key set. Automatic local/offline backup active.'
+        });
+        return;
+    }
+
+    try {
+        const res = await fetch('/api/ai/detect', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+                'X-Pixels-Token': state.sessionToken
+            },
+            body: JSON.stringify({ apiKey, verify: false })
+        });
+        if (!res.ok) return;
+        const data = await res.json();
+        state.aiDetected = data;
+        updateAiModeLabels(data);
+    } catch {
+        // Ignore transient detection error
+    }
 }
 
 export function toggleAiDrawer() {
@@ -115,43 +164,51 @@ export async function submitAiPromptText(text) {
     if (!clean) return;
 
     appendAiMessage(clean, 'user');
+    const loadingNode = appendAiMessage('Auto-detecting AI model & generating...', 'assistant');
+    const offlineText = generateOfflineAiResponse(clean);
 
-    if (state.slmMode === 'ollama') {
-        const loadingNode = appendAiMessage('Querying local Ollama model...', 'assistant');
-        try {
-            const res = await fetch('/api/ollama/generate', {
-                method: 'POST',
-                headers: {
-                    'Content-Type': 'application/json',
-                    'X-Pixels-Token': state.sessionToken
-                },
-                body: JSON.stringify({
-                    host: state.ollamaHost,
-                    model: state.ollamaModel,
-                    system: buildSystemContext(),
-                    prompt: clean
-                })
-            });
-            const data = await res.json();
-            loadingNode?.remove();
+    try {
+        const res = await fetch('/api/ai/generate', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+                'X-Pixels-Token': state.sessionToken
+            },
+            body: JSON.stringify({
+                apiKey: state.aiApiKey,
+                system: buildSystemContext(),
+                prompt: clean,
+                offlineFallbackText: offlineText
+            })
+        });
+        const data = await res.json();
+        loadingNode?.remove();
 
-            if (!res.ok || data.error) {
-                appendAiMessage(
-                    `[Ollama Unavailable]: ${data.error || res.statusText}\n\n[Offline SLM Fallback]:\n${generateOfflineAiResponse(clean)}`,
-                    'assistant'
-                );
-            } else {
-                appendAiMessage(data.response || 'No response string from Ollama.', 'assistant');
-            }
-        } catch (err) {
-            loadingNode?.remove();
-            appendAiMessage(
-                `[Ollama Error]: ${err.message}\n\n[Offline SLM Fallback]:\n${generateOfflineAiResponse(clean)}`,
-                'assistant'
-            );
+        if (!res.ok) {
+            appendAiMessage(`[Backup Fallback]:\n${offlineText}`, 'assistant');
+            return;
         }
-    } else {
-        appendAiMessage(generateOfflineAiResponse(clean), 'assistant');
+
+        if (data.modelLabel) {
+            state.aiDetected = {
+                provider: data.provider,
+                modelLabel: data.modelLabel,
+                modelId: data.modelId,
+                detectionMethod: data.detectionMethod
+            };
+            updateAiModeLabels({
+                modelLabel: data.modelLabel,
+                message: `Active: ${data.modelLabel}`
+            });
+        }
+
+        const output = data.warning
+            ? `[${data.warning}]\n\n${data.response}`
+            : (data.response || offlineText);
+        appendAiMessage(output, 'assistant');
+    } catch {
+        loadingNode?.remove();
+        appendAiMessage(`[Backup Fallback]:\n${offlineText}`, 'assistant');
     }
 }
 
@@ -178,4 +235,6 @@ export function initAiAssistant() {
             submitAiPromptText(text);
         });
     }
+
+    syncAiDetectionBadge(state.aiApiKey);
 }

@@ -12,67 +12,137 @@
     <div class="cursor-outline"></div>
 
     <div id="login-view" class="app-view active">
-        <div class="bg-typography">PIXELS</div>
-        <div class="login-box hover-target">
-            <div class="login-brand">
-                <svg class="brand-mark-svg" viewBox="0 0 64 52" width="54" height="44" aria-hidden="true">
-                    <path class="brand-shadow" d="M16 7 H52 A10 10 0 0 1 62 17 V31 A10 10 0 0 1 52 41 H25 L13 49 V41 H16 A10 10 0 0 1 6 31 V17 A10 10 0 0 1 16 7 Z"></path>
-                    <path class="brand-body" d="M12 3 H48 A10 10 0 0 1 58 13 V27 A10 10 0 0 1 48 37 H21 L9 45 V37 H12 A10 10 0 0 1 2 27 V13 A10 10 0 0 1 12 3 Z"></path>
-                    <circle cx="19" cy="20" r="4.2" class="brand-dot brand-dot-1"></circle>
-                    <circle cx="30" cy="20" r="4.2" class="brand-dot brand-dot-2"></circle>
-                    <circle cx="41" cy="20" r="4.2" class="brand-dot brand-dot-3"></circle>
-                </svg>
-                <h1>Pixels<span style="color: var(--accent-1);">.</span></h1>
-            </div>
-            <p class="login-subtitle">Local-first P2P research mesh</p>
+        <div class="login-shell">
+            <section class="login-hero">
+                <div class="login-brand">
+                    <svg class="brand-mark-svg" viewBox="0 0 64 52" width="56" height="46" aria-hidden="true">
+                        <path class="brand-shadow" d="M16 7 H52 A10 10 0 0 1 62 17 V31 A10 10 0 0 1 52 41 H25 L13 49 V41 H16 A10 10 0 0 1 6 31 V17 A10 10 0 0 1 16 7 Z"></path>
+                        <path class="brand-body" d="M12 3 H48 A10 10 0 0 1 58 13 V27 A10 10 0 0 1 48 37 H21 L9 45 V37 H12 A10 10 0 0 1 2 27 V13 A10 10 0 0 1 12 3 Z"></path>
+                        <circle cx="19" cy="20" r="4.2" class="brand-dot brand-dot-1"></circle>
+                        <circle cx="30" cy="20" r="4.2" class="brand-dot brand-dot-2"></circle>
+                        <circle cx="41" cy="20" r="4.2" class="brand-dot brand-dot-3"></circle>
+                    </svg>
+                    <h1>Pixels<span style="color: var(--accent-1);">.</span></h1>
+                </div>
 
-            <div class="login-tabs" role="tablist">
-                <button type="button" class="login-tab active hover-target" data-login-tab="join-tab">Join LAN</button>
-                <button type="button" class="login-tab hover-target" data-login-tab="host-tab">Host LAN</button>
-                <button type="button" class="login-tab hover-target" data-login-tab="direct-tab">Direct Join</button>
-            </div>
+                <h2 class="login-hero-headline">Build, learn, and audit AI together — right on your local network.</h2>
+                <p class="login-hero-copy">Join your classroom or research lab over LAN with zero cloud accounts. Train privacy-preserving models, run Python 3 &amp; C++17 code live, and audit fairness in real time.</p>
 
-            <div class="login-field-group">
-                <input id="usernameInput" type="text" class="neo-input text-input" placeholder="Your Handle (e.g. Agent 01)" required autocomplete="off" style="margin-bottom: 0;">
-            </div>
-            <select id="roleInput" class="neo-input neo-select text-input" aria-label="Classroom role" style="margin-bottom: 1rem;">
-                <option value="student">Student</option>
-                <option value="professor">Professor / Host</option>
-            </select>
-
-            <div id="login-error" class="inline-alert" role="alert" hidden></div>
-
-            <div id="join-tab" class="login-tab-content active">
-                <div class="lan-list" id="discovered-lans-list">
-                    <div class="scan-loader">
-                        <div class="scan-spinner"></div>
-                        <span class="scan-label">Scanning LAN for Servers...</span>
+                <div class="login-feature-list">
+                    <div class="login-feature-card">
+                        <div class="login-feature-icon">
+                            <svg class="ui-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 17l6-6-6-6"></path><path d="M12 19h8"></path></svg>
+                        </div>
+                        <div>
+                            <strong>Live Python 3 &amp; C++17 Code Lab</strong>
+                            <span>Mirror instructor code live, inspect student buffers, and compile locally in seconds.</span>
+                        </div>
+                    </div>
+                    <div class="login-feature-card">
+                        <div class="login-feature-icon">
+                            <svg class="ui-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path></svg>
+                        </div>
+                        <div>
+                            <strong>Responsible FL &amp; Fairness Benchmarks</strong>
+                            <span>Measure (ε, δ)-DP privacy budgets, Byzantine defenses, and demographic parity gaps.</span>
+                        </div>
+                    </div>
+                    <div class="login-feature-card">
+                        <div class="login-feature-icon">
+                            <svg class="ui-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="2"></rect><rect x="9" y="9" width="6" height="6"></rect><path d="M9 1v3"></path><path d="M15 1v3"></path><path d="M9 20v3"></path><path d="M15 20v3"></path></svg>
+                        </div>
+                        <div>
+                            <strong>Zero-Config Auto-Detected AI</strong>
+                            <span>Paste any OpenAI, Gemini, or Meta API key — we auto-detect the model with built-in local backup.</span>
+                        </div>
                     </div>
                 </div>
-            </div>
 
-            <div id="host-tab" class="login-tab-content">
-                <form id="hostLanForm">
-                    <input id="lanHostInput" type="text" class="neo-input text-input" placeholder="LAN Server Name (e.g. Core-Net)" autocomplete="off">
-                    <button type="submit" class="btn magnetic-btn" style="width: 100%; font-size: 1.1rem; padding: 1rem;">
-                        <svg class="ui-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"></path></svg>
-                        Host LAN Server
-                    </button>
-                </form>
-            </div>
+                <div class="login-trust-strip">
+                    <svg class="ui-icon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect><path d="M7 11V7a5 5 0 0 1 10 0v4"></path></svg>
+                    Local-First · Zero Cloud Accounts · Ed25519 Signed Mesh
+                </div>
+            </section>
 
-            <div id="direct-tab" class="login-tab-content">
-                <form id="directJoinForm">
-                    <div style="display: flex; gap: 0.75rem; margin-bottom: 1rem;">
-                        <input id="directIpInput" type="text" class="neo-input text-input" placeholder="IP Address (e.g. 127.0.0.1)" autocomplete="off" style="flex: 2; margin-bottom: 0;">
-                        <input id="directPortInput" type="number" class="neo-input text-input" placeholder="Port" min="1" max="65535" autocomplete="off" style="flex: 1; margin-bottom: 0;">
+            <section class="login-box hover-target" aria-label="Sign in to Pixels">
+                <div class="login-field-group">
+                    <label for="usernameInput" class="login-step-label">1. What should people call you?</label>
+                    <input id="usernameInput" type="text" class="neo-input text-input" placeholder="e.g. Maya, Prof. Patel, or Alex" required autocomplete="off" style="margin-bottom: 0;">
+                </div>
+
+                <div>
+                    <span class="login-step-label">2. Pick your role</span>
+                    <input type="hidden" id="roleInput" value="student">
+                    <div class="role-card-grid">
+                        <button type="button" class="role-card-btn active hover-target" data-role-choice="student" aria-pressed="true">
+                            <span class="role-card-title">
+                                <svg class="ui-icon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path><circle cx="12" cy="7" r="4"></circle></svg>
+                                Student
+                            </span>
+                            <small>Join rooms, train local FL nodes, write code</small>
+                        </button>
+                        <button type="button" class="role-card-btn hover-target" data-role-choice="professor" aria-pressed="false">
+                            <span class="role-card-title">
+                                <svg class="ui-icon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="7"></circle><polyline points="8.21 13.89 7 23 12 20 17 23 15.79 13.88"></polyline></svg>
+                                Instructor / Host
+                            </span>
+                            <small>Host LAN rooms, aggregate FL, inspect code</small>
+                        </button>
                     </div>
-                    <button type="submit" class="btn magnetic-btn" style="width: 100%; font-size: 1.1rem; padding: 1rem;">
-                        <svg class="ui-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17L17 7"></path><path d="M7 7h10v10"></path></svg>
-                        Connect Direct Node
-                    </button>
-                </form>
-            </div>
+                </div>
+
+                <span class="login-step-label">3. Join or start a session</span>
+                <div class="login-tabs" role="tablist">
+                    <button type="button" class="login-tab active hover-target" data-login-tab="join-tab">Nearby Rooms</button>
+                    <button type="button" class="login-tab hover-target" data-login-tab="host-tab">Start a Room</button>
+                    <button type="button" class="login-tab hover-target" data-login-tab="direct-tab">Join by IP</button>
+                </div>
+
+                <div id="login-error" class="inline-alert" role="alert" hidden></div>
+
+                <div id="join-tab" class="login-tab-content active">
+                    <div class="lan-list" id="discovered-lans-list">
+                        <div class="scan-loader">
+                            <div class="scan-spinner"></div>
+                            <span class="scan-label">Looking for active rooms on your Wi-Fi...</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div id="host-tab" class="login-tab-content">
+                    <form id="hostLanForm">
+                        <input id="lanHostInput" type="text" class="neo-input text-input" placeholder="Room Name (e.g. CARA-Lab-101)" autocomplete="off">
+                        <button type="submit" class="btn magnetic-btn" style="width: 100%; font-size: 1rem; padding: 0.95rem;">
+                            <svg class="ui-icon" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"></path></svg>
+                            Start Room on LAN
+                        </button>
+                    </form>
+                </div>
+
+                <div id="direct-tab" class="login-tab-content">
+                    <form id="directJoinForm">
+                        <div style="display: flex; gap: 0.75rem; margin-bottom: 1rem;">
+                            <input id="directIpInput" type="text" class="neo-input text-input" placeholder="Host IP (e.g. 127.0.0.1)" autocomplete="off" style="flex: 2; margin-bottom: 0;">
+                            <input id="directPortInput" type="number" class="neo-input text-input" placeholder="Port" min="1" max="65535" autocomplete="off" style="flex: 1; margin-bottom: 0;">
+                        </div>
+                        <button type="submit" class="btn magnetic-btn" style="width: 100%; font-size: 1rem; padding: 0.95rem;">
+                            <svg class="ui-icon" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17L17 7"></path><path d="M7 7h10v10"></path></svg>
+                            Connect to Node
+                        </button>
+                    </form>
+                </div>
+
+                <details class="login-ai-details">
+                    <summary>
+                        <svg class="ui-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 2l-2 2m-7.61 7.61a5.5 5.5 0 1 1-7.778 7.778 5.5 5.5 0 0 1 7.777-7.777zm0 0L15.5 7.5m0 0l3 3L22 7l-3-3m-3.5 3.5L19 4"></path></svg>
+                        Add AI API key (optional — auto-detected)
+                    </summary>
+                    <div class="login-ai-body">
+                        <input id="loginApiKeyInput" type="password" class="neo-input text-input" placeholder="Paste any OpenAI, Gemini, or Meta API key" autocomplete="off" style="margin-bottom: 0; padding: 0.7rem 0.9rem; font-size: 0.9rem;">
+                        <div class="ai-detected-chip" id="login-ai-badge">No API key set. Automatic local/offline backup active.</div>
+                    </div>
+                </details>
+            </section>
         </div>
     </div>
 
@@ -564,20 +634,15 @@
             </div>
 
             <div class="settings-row">
-                <label>Small Language Model (SLM) Provider</label>
-                <div class="settings-toggle-group">
-                    <button type="button" class="settings-btn-chip active" id="slm-btn-ollama" data-slm-mode="ollama">Ollama Local</button>
-                    <button type="button" class="settings-btn-chip" id="slm-btn-offline" data-slm-mode="offline">Built-in Offline SLM</button>
+                <label for="aiApiKeyInput">AI API Key (Auto-Detected)</label>
+                <div class="key-input-row">
+                    <input id="aiApiKeyInput" type="password" class="neo-input text-input" placeholder="Paste OpenAI, Gemini, or Meta API key" autocomplete="off" style="margin-bottom: 0; padding: 0.85rem 1rem; font-size: 0.95rem;">
+                    <button type="button" id="toggleApiKeyVisibilityBtn" class="btn btn-outline fl-btn-sm hover-target">Show</button>
+                    <button type="button" id="clearApiKeyBtn" class="btn btn-outline fl-btn-sm hover-target">Clear</button>
                 </div>
-            </div>
-
-            <div id="ollama-settings-group" class="settings-row">
-                <label for="ollamaHostInput">Ollama Base URL (Loopback Only)</label>
-                <input id="ollamaHostInput" type="text" class="neo-input text-input" value="http://localhost:11434" style="margin-bottom: 0.5rem;">
-                <label for="ollamaModelInput">Ollama Model Name</label>
-                <input id="ollamaModelInput" type="text" class="neo-input text-input" value="qwen2.5-coder:latest" placeholder="e.g. qwen2.5-coder, llama3.2, phi3" style="margin-bottom: 0.5rem;">
-                <button type="button" id="testOllamaBtn" class="btn btn-outline hover-target magnetic-btn" style="padding: 0.6rem; font-size: 0.85rem;">Test Ollama Connection</button>
-                <div id="ollama-test-status" style="font-size: 0.8rem; font-weight: 700; opacity: 0.7;"></div>
+                <div class="ai-detected-chip" id="ai-detected-badge">Provider and model are detected automatically with backup fallback.</div>
+                <button type="button" id="testAiKeyBtn" class="btn btn-outline hover-target magnetic-btn" style="padding: 0.6rem; font-size: 0.85rem;">Verify Key</button>
+                <div id="ai-test-status" style="font-size: 0.8rem; font-weight: 700; opacity: 0.8; display: flex; align-items: center; gap: 0.35rem;"></div>
             </div>
 
             <button type="button" id="saveSettingsBtn" class="btn magnetic-btn hover-target" style="width: 100%; margin-top: 0.5rem;">Save &amp; Close</button>
@@ -585,11 +650,11 @@
     </div>
 
     <!-- AI ASSISTANT DRAWER -->
-    <aside id="ai-assistant-drawer" class="ai-drawer" aria-label="SLM AI Assistant">
+    <aside id="ai-assistant-drawer" class="ai-drawer" aria-label="AI Assistant">
         <div class="ai-header">
             <div>
-                <h3 style="font-size: 1.2rem; line-height: 1;">SLM AI Assistant</h3>
-                <small style="opacity: 0.8; font-weight: 700; text-transform: uppercase;" id="ai-mode-label">Mode: Ollama Local</small>
+                <h3 style="font-size: 1.2rem; line-height: 1;">Pixels AI Assistant</h3>
+                <small style="opacity: 0.8; font-weight: 700; text-transform: uppercase;" id="ai-mode-label">Auto Model: Local Backup</small>
             </div>
             <button type="button" id="closeAiDrawerBtn" class="action-btn hover-target" style="color: #fff;" aria-label="Close AI drawer">
                 <svg class="ui-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
@@ -597,7 +662,7 @@
         </div>
         <div class="ai-body" id="ai-chat-body">
             <div class="ai-msg assistant">
-                Hello! I am your local SLM assistant for Coding, Federated Learning, and P2P mesh networking. Ask me anything or pick a quick prompt below!
+                Hello! I am your Pixels AI assistant for Code Lab, Federated Learning, and CARA governance audits. Paste any OpenAI, Gemini, or Meta API key in Settings or on Sign-In and the matching model will be selected automatically with local backup fallback.
             </div>
         </div>
         <div class="ai-footer">

@@ -145,9 +145,13 @@ export const state = {
     remoteCursors: new Map(),
 
     cursorMode: localStorage.getItem('pixels_cursor_mode') || 'basic',
-    slmMode: localStorage.getItem('pixels_slm_mode') || 'ollama',
-    ollamaHost: localStorage.getItem('pixels_ollama_host') || 'http://localhost:11434',
-    ollamaModel: localStorage.getItem('pixels_ollama_model') || 'qwen2.5-coder:latest',
+    aiApiKey: localStorage.getItem('pixels_ai_api_key') || '',
+    aiDetected: {
+        provider: null,
+        modelLabel: 'Auto-Detect (Local Backup)',
+        modelId: null,
+        detectionMethod: 'offline-fallback'
+    },
 
     lastExperimentReport: null,
     auditLedger: {
