@@ -153,7 +153,11 @@ async function callOpenAiCompatible(cfg, apiKey, { prompt, system, maxTokens }, 
     if (!text) {
         throw new Error(`${cfg.label} returned empty response`);
     }
-    return text;
+    const finishReason = data?.choices?.[0]?.finish_reason;
+    return {
+        text,
+        truncated: finishReason === 'length'
+    };
 }
 
 async function callGemini(cfg, apiKey, { prompt, system, maxTokens }, fetchImpl) {
@@ -188,14 +192,18 @@ async function callGemini(cfg, apiKey, { prompt, system, maxTokens }, fetchImpl)
         throw new Error(`Gemini HTTP ${res.status}`);
     }
     const data = await res.json();
-    const parts = data?.candidates?.[0]?.content?.parts;
+    const candidate = data?.candidates?.[0];
+    const parts = candidate?.content?.parts;
     const text = Array.isArray(parts)
-        ? parts.map((p) => (typeof p?.text === 'string' ? p.text : '')).join('').trim()
+        ? parts.filter((p) => !p?.thought && typeof p?.text === 'string').map((p) => p.text).join('').trim()
         : '';
     if (!text) {
         throw new Error('Gemini returned empty response');
     }
-    return text;
+    return {
+        text,
+        truncated: candidate?.finishReason === 'MAX_TOKENS'
+    };
 }
 
 async function callProvider(providerId, apiKey, payload, fetchImpl) {
@@ -278,11 +286,15 @@ async function generateWithAutoDetect({
             const providerId = detection.fallbackOrder[i];
             const cfg = PROVIDERS[providerId];
             try {
-                const response = await callProvider(providerId, key, { prompt: cleanPrompt, system, maxTokens }, fetchImpl);
+                const callRes = await callProvider(providerId, key, { prompt: cleanPrompt, system, maxTokens }, fetchImpl);
                 const detectionMethod = detection.detected && i === 0 ? 'prefix' : 'probe-backup';
                 return {
                     ok: true,
-                    response,
+                    response: callRes.text,
+                    truncated: Boolean(callRes.truncated),
+                    warning: callRes.truncated
+                        ? 'Response hit the max output token limit. Increase "Max output tokens" in Settings if needed.'
+                        : undefined,
                     provider: cfg.id,
                     providerLabel: cfg.label,
                     modelLabel: cfg.modelLabel,

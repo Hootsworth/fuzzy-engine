@@ -295,7 +295,7 @@ function updateSettingsUI() {
     }
     const maxTokensInput = document.getElementById('shareAiMaxTokensInput');
     if (maxTokensInput && document.activeElement !== maxTokensInput) {
-        maxTokensInput.value = String(shared.maxOutputTokens ?? 350);
+        maxTokensInput.value = String(shared.maxOutputTokens ?? 2048);
     }
 
     const shareBadge = document.getElementById('prof-ai-share-badge');

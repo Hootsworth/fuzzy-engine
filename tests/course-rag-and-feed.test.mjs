@@ -31,6 +31,11 @@ test('createCourseDocStore ranks matching course document first and grounds prom
     const sys = buildGroundedSystemPrompt('Base prompt', hits);
     assert.ok(sys.includes('INSTRUCTOR COURSE KNOWLEDGE BASE'));
     assert.ok(sys.includes('CS401 Syllabus'));
+
+    const studentSys = buildGroundedSystemPrompt('Base prompt', hits, { includeTitles: false });
+    assert.ok(studentSys.includes('March 18'));
+    assert.equal(studentSys.includes('CS401 Syllabus'), false);
+    assert.equal(studentSys.includes('Lab 3 Instructions'), false);
 });
 
 test('extractTextFromPdfBuffer extracts compressed PDF text operators', () => {

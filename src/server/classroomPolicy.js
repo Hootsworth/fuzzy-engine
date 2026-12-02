@@ -12,7 +12,7 @@ function createClassroomPolicyStore() {
         perStudentPerMin: 5,
         perStudentSessionCap: 25,
         classroomSessionCap: 150,
-        maxOutputTokens: 350
+        maxOutputTokens: 2048
     };
 
     const studentUsage = new Map();
@@ -59,7 +59,7 @@ function createClassroomPolicyStore() {
                 sharedAi.classroomSessionCap = clampInt(cfg.classroomSessionCap, 1, 5000, sharedAi.classroomSessionCap);
             }
             if (cfg.maxOutputTokens !== undefined) {
-                sharedAi.maxOutputTokens = clampInt(cfg.maxOutputTokens, 64, 2048, sharedAi.maxOutputTokens);
+                sharedAi.maxOutputTokens = clampInt(cfg.maxOutputTokens, 64, 8192, sharedAi.maxOutputTokens);
             }
         }
 

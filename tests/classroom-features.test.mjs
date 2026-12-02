@@ -9,6 +9,8 @@ const { createAppServer } = require('../src/server/httpServer.js');
 
 test('createClassroomPolicyStore enforces per-student RPM, session cap, classroom cap, and never exposes apiKey', () => {
     const store = createClassroomPolicyStore();
+    assert.equal(store.getPublicPolicy().sharedAi.maxOutputTokens, 2048);
+
     store.updatePolicy({
         blackboardLocked: true,
         apiKey: 'sk-prof-secret-1234567890',

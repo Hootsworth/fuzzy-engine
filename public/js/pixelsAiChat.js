@@ -1,7 +1,7 @@
 import { state, createDefaultAiSessions } from './state.js';
 import { el, clear, renderRichMarkdown } from './dom.js';
 import { createIcon } from './icons.js';
-import { buildSystemContext, generateOfflineAiResponse } from './aiAssistant.js';
+import { buildSystemContext, generateOfflineAiResponse, RICH_OUTPUT_INSTRUCTIONS } from './aiAssistant.js';
 
 let isGenerating = false;
 
@@ -367,7 +367,7 @@ async function queryBackendAi(promptText, session) {
 
     let sys = state.aiIncludeWorkspaceContext
         ? buildSystemContext()
-        : `You are Pixels AI helping ${state.username || 'a user'} (role: ${state.role}).`;
+        : `You are Pixels AI helping ${state.username || 'a user'} (role: ${state.role}).\n\n${RICH_OUTPUT_INSTRUCTIONS}`;
     if (historyWindow) {
         sys += `\n\nRecent conversation context:\n${historyWindow}`;
     }

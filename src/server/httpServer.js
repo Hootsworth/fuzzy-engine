@@ -220,9 +220,11 @@ async function createAppServer(options = {}) {
                     }
 
                     const retrieved = courseStore.retrieve(payload.prompt || '', 4);
-                    const groundedSystem = buildGroundedSystemPrompt(payload.system || '', retrieved);
+                    const groundedSystem = buildGroundedSystemPrompt(payload.system || '', retrieved, {
+                        includeTitles: false
+                    });
                     const groundedOffline = retrieved.length > 0
-                        ? buildGroundedOfflineAnswer(payload.prompt || '', retrieved)
+                        ? buildGroundedOfflineAnswer(payload.prompt || '', retrieved, { includeTitles: false })
                         : payload.offlineFallbackText;
 
                     Promise.resolve(
@@ -247,6 +249,7 @@ async function createAppServer(options = {}) {
                             targetStudent: payload.studentName || sender || 'Student',
                             ok: true,
                             response: result.response,
+                            truncated: Boolean(result.truncated),
                             grounded: retrieved.length > 0,
                             viaProfessorShare: true,
                             warning: result.warning,
@@ -666,13 +669,16 @@ async function createAppServer(options = {}) {
         }
 
         try {
+            const role = req.body?.role || localRole;
+            const includeTitles = role === 'professor';
             const retrieved = courseStore.retrieve(req.body?.prompt || '', 4);
-            const groundedSystem = buildGroundedSystemPrompt(req.body?.system || '', retrieved);
+            const groundedSystem = buildGroundedSystemPrompt(req.body?.system || '', retrieved, {
+                includeTitles
+            });
             const groundedOffline = retrieved.length > 0
-                ? buildGroundedOfflineAnswer(req.body?.prompt || '', retrieved)
+                ? buildGroundedOfflineAnswer(req.body?.prompt || '', retrieved, { includeTitles })
                 : req.body?.offlineFallbackText;
             const grounded = retrieved.length > 0;
-            const role = req.body?.role || localRole;
             const hasOwnKey = typeof req.body?.apiKey === 'string' && req.body.apiKey.trim().length > 0;
 
             // Route student requests through the professor's shared key when active and no own key is set
@@ -707,6 +713,7 @@ async function createAppServer(options = {}) {
                     return res.json({
                         ok: true,
                         response: proxyResult.response,
+                        truncated: Boolean(proxyResult.truncated),
                         grounded: Boolean(proxyResult.grounded || grounded),
                         citations: [],
                         viaProfessorShare: true,

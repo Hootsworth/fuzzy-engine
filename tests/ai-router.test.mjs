@@ -184,3 +184,54 @@ test('HTTP /api/ai/detect and /api/ai/generate require auth and never leak raw A
         await node.close();
     }
 });
+
+test('generateWithAutoDetect excludes Gemini thought parts and warns on token truncation', async () => {
+    const gemMockFetch = async () => ({
+        ok: true,
+        json: async () => ({
+            candidates: [
+                {
+                    finishReason: 'MAX_TOKENS',
+                    content: {
+                        parts: [
+                            { thought: true, text: 'internal hidden chain of thought' },
+                            { text: 'Visible answer text.' }
+                        ]
+                    }
+                }
+            ]
+        })
+    });
+
+    const gemRes = await generateWithAutoDetect({
+        apiKey: 'AIzaSyTestGemKey123456',
+        prompt: 'Explain attention',
+        maxTokens: 2048,
+        fetchImpl: gemMockFetch,
+        allowEnvFallback: false
+    });
+    assert.equal(gemRes.response, 'Visible answer text.');
+    assert.equal(gemRes.truncated, true);
+    assert.ok(gemRes.warning.includes('Max output tokens'));
+
+    const oaiMockFetch = async () => ({
+        ok: true,
+        json: async () => ({
+            choices: [
+                {
+                    finish_reason: 'length',
+                    message: { content: 'Partial GPT reply.' }
+                }
+            ]
+        })
+    });
+    const oaiRes = await generateWithAutoDetect({
+        apiKey: 'sk-proj-testkey123456',
+        prompt: 'Explain attention',
+        fetchImpl: oaiMockFetch,
+        allowEnvFallback: false
+    });
+    assert.equal(oaiRes.response, 'Partial GPT reply.');
+    assert.equal(oaiRes.truncated, true);
+    assert.ok(oaiRes.warning.includes('Max output tokens'));
+});

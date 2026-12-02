@@ -1,9 +1,24 @@
 import { state } from './state.js';
-import { el, renderFormattedText } from './dom.js';
+import { el, renderRichMarkdown } from './dom.js';
+
+export const RICH_OUTPUT_INSTRUCTIONS =
+    'Formatting & Visual Capabilities:\n' +
+    '- You may use rich Markdown: headings (#..####), **bold**, _italic_, ~~strikethrough~~, `inline code`, tables (| col | col |), blockquotes (> note), ordered/unordered lists, and fenced code blocks.\n' +
+    '- Whenever quantitative comparisons, trends, distributions, or workflows benefit from a visual, output a native chart or diagram block directly:\n' +
+    '  1. For charts/graphs (bar, line, area, pie, doughnut, scatter), use a ```chart fenced block containing valid JSON:\n' +
+    '     ```chart\n' +
+    '     {"type":"bar","title":"Title","labels":["A","B"],"datasets":[{"label":"Series 1","data":[10,20]}]}\n' +
+    '     ```\n' +
+    '  2. For flowcharts, pipelines, or concept graphs, use a ```diagram fenced block:\n' +
+    '     ```diagram\n' +
+    '     flowchart LR\n' +
+    '     A[Input] -->|process| B[Output]\n' +
+    '     ```';
 
 export function buildSystemContext() {
     const parts = [
-        `You are Pixels AI helping ${state.username || 'local'} (role: ${state.role}, active view: ${state.activeView}).`
+        `You are Pixels AI helping ${state.username || 'local'} (role: ${state.role}, active view: ${state.activeView}).`,
+        RICH_OUTPUT_INSTRUCTIONS
     ];
 
     if (state.activeView === 'federated') {
@@ -43,7 +58,11 @@ function appendAiMessage(msgText, sender) {
     if (!body) return null;
 
     const div = el('div', { className: `ai-msg ${sender}` });
-    renderFormattedText(div, msgText);
+    if (sender === 'assistant') {
+        renderRichMarkdown(div, msgText);
+    } else {
+        div.textContent = String(msgText ?? '');
+    }
     body.appendChild(div);
     body.scrollTop = body.scrollHeight;
     return div;
@@ -52,6 +71,51 @@ function appendAiMessage(msgText, sender) {
 export function generateOfflineAiResponse(prompt) {
     const p = prompt.toLowerCase();
     const m = state.flModel;
+
+    if (p.includes('diagram') || p.includes('flowchart') || p.includes('architecture') || p.includes('pipeline')) {
+        return (
+            'Here is the **Federated Learning & Responsible AI** pipeline:\n\n' +
+            '```diagram\n' +
+            'flowchart LR\n' +
+            'A[Private Data] -->|local epochs| B[DP Clip + Noise]\n' +
+            'B -->|Ed25519 sign| C[Robust Aggregator]\n' +
+            'C -->|FedAvg / Krum| D[Global Model]\n' +
+            'D -->|Eval| E[Fairness + MIA Audit]\n' +
+            '```'
+        );
+    }
+
+    if (p.includes('chart') || p.includes('graph') || p.includes('plot') || p.includes('visual')) {
+        const rep = state.lastExperimentReport;
+        if (rep && Array.isArray(rep.summaryRows) && rep.summaryRows.length > 0) {
+            const labels = rep.summaryRows.map((r) => r.label);
+            const accData = rep.summaryRows.map((r) => Number(((r.finalAcc || 0) * 100).toFixed(1)));
+            const chartJson = JSON.stringify({
+                type: 'bar',
+                title: `${rep.title} — Eval Accuracy (%)`,
+                labels,
+                datasets: [{ label: 'Accuracy (%)', data: accData }]
+            });
+            return `Here is the **benchmark accuracy chart** from your latest sweep:\n\n\`\`\`chart\n${chartJson}\n\`\`\``;
+        }
+        if (Array.isArray(m.lossHistory) && m.lossHistory.length > 0) {
+            const labels = m.lossHistory.map((_, idx) => `R${idx + 1}`);
+            const chartJson = JSON.stringify({
+                type: 'line',
+                title: `FL Loss Curve (${state.flDatasetKey})`,
+                labels,
+                datasets: [{ label: 'Training Loss', data: m.lossHistory }]
+            });
+            return `Here is your **FL training loss trend**:\n\n\`\`\`chart\n${chartJson}\n\`\`\``;
+        }
+        const sampleChart = JSON.stringify({
+            type: 'bar',
+            title: 'Aggregator Robustness Under Poisoning (Illustrative)',
+            labels: ['FedAvg', 'Coord Median', 'Trimmed Mean', 'Krum'],
+            datasets: [{ label: 'Clean Eval Accuracy (%)', data: [52, 81, 84, 88] }]
+        });
+        return `Here is a comparison chart (*run an FL round or Benchmark Sweep to plot your live run*):\n\n\`\`\`chart\n${sampleChart}\n\`\`\``;
+    }
     if ((p.includes('governance') || p.includes('review') || p.includes('benchmark') || p.includes('sweep')) && state.lastExperimentReport) {
         const rep = state.lastExperimentReport;
         const lines = [

@@ -284,36 +284,50 @@ function createCourseDocStore(maxDocs = 30) {
     };
 }
 
-function buildGroundedSystemPrompt(baseSystem, retrievedChunks) {
+function buildGroundedSystemPrompt(baseSystem, retrievedChunks, options = {}) {
     if (!Array.isArray(retrievedChunks) || retrievedChunks.length === 0) {
         return baseSystem || '';
     }
 
+    const includeTitles = options?.includeTitles !== false;
     const contextBlocks = retrievedChunks
-        .map((c, idx) => `[${idx + 1}] Source: "${c.title}"\n${c.snippet}`)
+        .map((c, idx) => (
+            includeTitles
+                ? `[${idx + 1}] Source: "${c.title}"\n${c.snippet}`
+                : `[${idx + 1}] Course Material Excerpt:\n${c.snippet}`
+        ))
         .join('\n\n');
 
-    const ragInstruction =
-        'INSTRUCTOR COURSE KNOWLEDGE BASE:\n' +
-        'Use the following instructor-provided course materials when answering course-specific questions. ' +
-        'Cite the document title in brackets like [Document Title] whenever referencing these facts.\n\n' +
-        contextBlocks;
+    const ragInstruction = includeTitles
+        ? (
+            'INSTRUCTOR COURSE KNOWLEDGE BASE:\n' +
+            'Use the following instructor-provided course materials when answering course-specific questions. ' +
+            'Cite the document title in brackets like [Document Title] whenever referencing these facts.\n\n' +
+            contextBlocks
+        )
+        : (
+            'COURSE KNOWLEDGE BASE:\n' +
+            'Use the following course material excerpts when answering course-specific questions. ' +
+            'Do NOT mention, quote, or guess document filenames or titles in your answer.\n\n' +
+            contextBlocks
+        );
 
     return baseSystem && baseSystem.trim()
         ? `${baseSystem.trim()}\n\n${ragInstruction}`
         : ragInstruction;
 }
 
-function buildGroundedOfflineAnswer(prompt, retrievedChunks) {
+function buildGroundedOfflineAnswer(prompt, retrievedChunks, options = {}) {
     if (!Array.isArray(retrievedChunks) || retrievedChunks.length === 0) {
         return '';
     }
+    const includeTitles = options?.includeTitles !== false;
     const lines = [
         `Course Knowledge Base Answer for "${String(prompt || '').trim()}":`,
         ''
     ];
     for (const chunk of retrievedChunks.slice(0, 3)) {
-        lines.push(`• [${chunk.title}]: ${chunk.snippet}`);
+        lines.push(includeTitles ? `• [${chunk.title}]: ${chunk.snippet}` : `• ${chunk.snippet}`);
     }
     lines.push('');
     lines.push('(Answered directly from instructor-uploaded course documents via local RAG.)');
