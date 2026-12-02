@@ -106,6 +106,7 @@ export const state = {
     aiSessions: createDefaultAiSessions(),
     activeAiSessionId: 'ai-session-1',
     aiIncludeWorkspaceContext: true,
+    hasCourseDocs: false,
     courseDocs: [],
 
     activeFeedChannel: '#all',
@@ -167,6 +168,8 @@ export const state = {
 export function resetSessionState() {
     state.aiSessions = createDefaultAiSessions();
     state.activeAiSessionId = 'ai-session-1';
+    state.hasCourseDocs = false;
+    state.courseDocs = [];
     state.activeFeedChannel = '#all';
     state.feedAttachment = null;
     state.feedPosts = [];

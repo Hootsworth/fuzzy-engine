@@ -82,6 +82,17 @@ test('Course documents API enforces professor-only upload/delete and grounds AI 
         const profJson = await profUpload.json();
         assert.equal(profJson.docs.length, 1);
 
+        const studentList = await fetch(`${base}/api/course-docs`, {
+            headers: {
+                'X-Pixels-Token': node.sessionToken,
+                'X-Pixels-Role': 'student'
+            }
+        });
+        assert.equal(studentList.status, 200);
+        const studentListJson = await studentList.json();
+        assert.equal(studentListJson.hasDocs, true);
+        assert.deepEqual(studentListJson.docs, []);
+
         const studentDelete = await fetch(`${base}/api/course-docs/${profJson.doc.id}`, {
             method: 'DELETE',
             headers: {
@@ -91,7 +102,8 @@ test('Course documents API enforces professor-only upload/delete and grounds AI 
         });
         assert.equal(studentDelete.status, 403);
 
-        const aiRes = await fetch(`${base}/api/ai/generate`, {
+        // Student AI query is grounded without exposing source document filenames
+        const studentAiRes = await fetch(`${base}/api/ai/generate`, {
             method: 'POST',
             headers: {
                 'Content-Type': 'application/json',
@@ -99,13 +111,33 @@ test('Course documents API enforces professor-only upload/delete and grounds AI 
             },
             body: JSON.stringify({
                 apiKey: '',
+                role: 'student',
                 prompt: 'How much is the final project worth in the grade?'
             })
         });
-        assert.equal(aiRes.status, 200);
-        const aiJson = await aiRes.json();
-        assert.ok(aiJson.citations.some((c) => c.title === 'Grading Rubric'));
-        assert.ok(aiJson.response.includes('45%'));
+        assert.equal(studentAiRes.status, 200);
+        const studentAiJson = await studentAiRes.json();
+        assert.equal(studentAiJson.grounded, true);
+        assert.deepEqual(studentAiJson.citations, []);
+        assert.ok(studentAiJson.response.includes('45%'));
+
+        // Professor AI query includes full citations
+        const profAiRes = await fetch(`${base}/api/ai/generate`, {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+                'X-Pixels-Token': node.sessionToken
+            },
+            body: JSON.stringify({
+                apiKey: '',
+                role: 'professor',
+                prompt: 'How much is the final project worth in the grade?'
+            })
+        });
+        assert.equal(profAiRes.status, 200);
+        const profAiJson = await profAiRes.json();
+        assert.equal(profAiJson.grounded, true);
+        assert.ok(profAiJson.citations.some((c) => c.title === 'Grading Rubric'));
     } finally {
         await node.close();
     }
@@ -161,7 +193,7 @@ test('Live 2-node P2P mesh auto-syncs professor course docs to late-joining stud
         await new Promise((resolve, reject) => {
             const start = Date.now();
             const timer = setInterval(() => {
-                if (studentMsgs.some((m) => m.type === 'COURSE_DOCS_UPDATED' && m.payload?.docs?.length === 1)) {
+                if (studentMsgs.some((m) => m.type === 'COURSE_DOCS_UPDATED' && m.payload?.hasDocs === true)) {
                     clearInterval(timer);
                     resolve();
                 } else if (Date.now() - start > 3000) {
@@ -171,6 +203,10 @@ test('Live 2-node P2P mesh auto-syncs professor course docs to late-joining stud
             }, 30);
         });
 
+        const studentUpdate = [...studentMsgs].reverse().find((m) => m.type === 'COURSE_DOCS_UPDATED');
+        assert.equal(studentUpdate.payload.hasDocs, true);
+        assert.deepEqual(studentUpdate.payload.docs, []);
+
         const studentAiRes = await fetch(`http://127.0.0.1:${studentNode.port}/api/ai/generate`, {
             method: 'POST',
             headers: {
@@ -179,12 +215,14 @@ test('Live 2-node P2P mesh auto-syncs professor course docs to late-joining stud
             },
             body: JSON.stringify({
                 apiKey: '',
+                role: 'student',
                 prompt: 'What epsilon limit is required for Lab 4?'
             })
         });
         const studentAiJson = await studentAiRes.json();
         assert.equal(studentAiRes.status, 200);
-        assert.ok(studentAiJson.citations.some((c) => c.title === 'Lab 4 Privacy Rules'));
+        assert.equal(studentAiJson.grounded, true);
+        assert.deepEqual(studentAiJson.citations, []);
         assert.ok(studentAiJson.response.includes('epsilon <= 3.0'));
     } finally {
         profUi?.close();

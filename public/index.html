@@ -206,76 +206,64 @@
             <section id="chat-view" class="content-section active">
                 <div class="ai-workspace-layout">
                     <aside class="ai-sidebar-panel hover-target">
-                        <div style="display: flex; align-items: center; justify-content: space-between; gap: 0.5rem;">
-                            <div>
-                                <div class="lab-kicker">Course &amp; Lab Copilot</div>
-                                <h3 style="font-size: 1.3rem; line-height: 1.05;">Pixels AI</h3>
-                            </div>
-                            <button type="button" id="newAiChatBtn" class="btn fl-btn-sm magnetic-btn hover-target" style="padding: 0.45rem 0.85rem;">
+                        <div class="ai-sidebar-top">
+                            <h3 style="font-size: 1.2rem; line-height: 1.05;">Pixels AI</h3>
+                            <button type="button" id="newAiChatBtn" class="btn fl-btn-sm magnetic-btn hover-target" style="padding: 0.42rem 0.78rem;">
                                 <svg class="ui-icon" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>
-                                New Chat
+                                New
                             </button>
                         </div>
 
                         <div id="ai-sessions-list" class="ai-sessions-list"></div>
 
-                        <div class="feed-divider"></div>
-
                         <div class="course-docs-panel">
-                            <div class="course-docs-header">
-                                <span class="lab-kicker">Course Knowledge Base</span>
-                                <span class="status-chip" id="pixels-ai-docs-pill" style="padding: 0.2rem 0.55rem; font-size: 0.68rem;">Course Docs: 0</span>
+                            <div id="course-docs-student-status" class="course-docs-student-status">
+                                <svg class="ui-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"></path><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"></path></svg>
+                                <span id="course-docs-student-label">Course Materials: None</span>
                             </div>
 
-                            <div id="course-docs-prof-controls" class="course-docs-prof-controls" hidden>
-                                <label for="courseDocFileInput" class="login-step-label" style="margin-bottom: 0;">Upload Syllabus / Notes (.txt, .md, .pdf)</label>
-                                <input id="courseDocFileInput" type="file" class="fl-select" accept=".txt,.md,.pdf,.csv,.json,.py,.cpp">
-                                <form id="courseNoteForm" class="course-note-form">
-                                    <input id="courseDocTitleInput" type="text" class="fl-select text-input" placeholder="Document Title (e.g. Week 4 Notes)" autocomplete="off">
-                                    <textarea id="courseDocContentInput" class="course-note-textarea text-input" placeholder="Or paste lecture notes, grading rules, or deadlines here..."></textarea>
-                                    <button type="submit" class="btn btn-outline fl-btn-sm hover-target" style="width: 100%;">
-                                        <svg class="ui-icon" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"></path><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"></path></svg>
-                                        Add to Course AI
-                                    </button>
-                                </form>
-                                <div id="course-doc-status" hidden></div>
-                            </div>
-
-                            <div id="course-docs-student-hint" class="course-docs-student-hint">
-                                <svg class="ui-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect><path d="M7 11V7a5 5 0 0 1 10 0v4"></path></svg>
-                                <span>Instructor-managed materials sync here automatically for course Q&amp;A.</span>
-                            </div>
-
-                            <div id="course-docs-list" class="course-docs-list"></div>
+                            <details id="course-docs-prof-drawer" class="course-prof-drawer" hidden>
+                                <summary>
+                                    <span class="inline-icon-row">
+                                        <svg class="ui-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"></path><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"></path></svg>
+                                        Course Materials
+                                    </span>
+                                    <span id="course-prof-count" class="course-prof-count">0</span>
+                                </summary>
+                                <div class="course-prof-body">
+                                    <input id="courseDocFileInput" type="file" class="fl-select" accept=".txt,.md,.pdf,.csv,.json,.py,.cpp">
+                                    <form id="courseNoteForm" class="course-note-form">
+                                        <input id="courseDocTitleInput" type="text" class="fl-select text-input" placeholder="Title (e.g. Week 4 Notes)" autocomplete="off">
+                                        <textarea id="courseDocContentInput" class="course-note-textarea text-input" placeholder="Paste syllabus, deadlines, or lecture notes..."></textarea>
+                                        <button type="submit" class="btn btn-outline fl-btn-sm hover-target" style="width: 100%;">Add Course Doc</button>
+                                    </form>
+                                    <div id="course-doc-status" hidden></div>
+                                    <div id="course-docs-list" class="course-docs-list"></div>
+                                </div>
+                            </details>
                         </div>
                     </aside>
 
                     <section class="ai-main-area hover-target">
                         <div class="ai-main-topbar">
-                            <div>
-                                <div class="lab-kicker">Grounded Conversation</div>
-                                <h2 id="pixels-ai-session-title" style="font-size: 1.4rem; line-height: 1.1;">Course &amp; Research Assistant</h2>
-                            </div>
+                            <h2 id="pixels-ai-session-title" style="font-size: 1.25rem; line-height: 1.1;">Pixels AI</h2>
                             <div class="ai-topbar-badges">
-                                <span class="status-chip" id="pixels-ai-model-pill">Auto Model: Local Backup</span>
-                                <button type="button" id="exportAiChatBtn" class="btn btn-outline fl-btn-sm hover-target" style="padding: 0.35rem 0.75rem;">Export .md</button>
-                                <button type="button" id="clearAiChatBtn" class="btn btn-outline fl-btn-sm hover-target" style="padding: 0.35rem 0.75rem;">Clear</button>
+                                <span class="status-chip" id="pixels-ai-docs-pill" hidden>Course Materials Active</span>
+                                <button type="button" id="exportAiChatBtn" class="btn btn-outline fl-btn-sm hover-target" style="padding: 0.32rem 0.7rem;">Export</button>
+                                <button type="button" id="clearAiChatBtn" class="btn btn-outline fl-btn-sm hover-target" style="padding: 0.32rem 0.7rem;">Clear</button>
                             </div>
                         </div>
 
                         <div id="pixels-ai-messages" class="ai-messages-scroll"></div>
 
                         <div class="ai-composer-bar">
-                            <div class="ai-composer-options">
-                                <label class="ai-context-toggle">
-                                    <input type="checkbox" id="aiContextToggle" checked>
-                                    <span>Include active Code Lab &amp; FL experiment context</span>
-                                </label>
-                                <span>Enter to send · Shift+Enter for new line</span>
-                            </div>
                             <form id="aiWorkspaceForm" class="ai-composer-form">
-                                <textarea id="aiWorkspaceInput" class="ai-workspace-textarea text-input" placeholder="Ask Pixels AI about course documents, Code Lab, or Responsible FL..." autocomplete="off"></textarea>
-                                <button type="submit" id="aiWorkspaceSendBtn" class="btn fl-btn-sm magnetic-btn hover-target" style="padding: 0.8rem 1.35rem;">Send</button>
+                                <textarea id="aiWorkspaceInput" class="ai-workspace-textarea text-input" placeholder="Ask anything..." autocomplete="off"></textarea>
+                                <label class="ai-context-chip" title="Include active Code Lab and FL experiment state">
+                                    <input type="checkbox" id="aiContextToggle" checked>
+                                    <span>Lab Context</span>
+                                </label>
+                                <button type="submit" id="aiWorkspaceSendBtn" class="btn fl-btn-sm magnetic-btn hover-target" style="padding: 0.7rem 1.2rem;">Send</button>
                             </form>
                         </div>
                     </section>
@@ -740,8 +728,7 @@
     <aside id="ai-assistant-drawer" class="ai-drawer" aria-label="AI Assistant">
         <div class="ai-header">
             <div>
-                <h3 style="font-size: 1.2rem; line-height: 1;">Pixels AI Assistant</h3>
-                <small style="opacity: 0.8; font-weight: 700; text-transform: uppercase;" id="ai-mode-label">Auto Model: Local Backup</small>
+                <h3 style="font-size: 1.2rem; line-height: 1;">Pixels AI</h3>
             </div>
             <button type="button" id="closeAiDrawerBtn" class="action-btn hover-target" style="color: #fff;" aria-label="Close AI drawer">
                 <svg class="ui-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>

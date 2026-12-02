@@ -111,12 +111,6 @@ export function updateAiModeLabels(detected) {
         ? `Auto Model: ${detected.modelLabel}`
         : 'Auto Model: Local Backup';
 
-    const drawerLabel = document.getElementById('ai-mode-label');
-    if (drawerLabel) drawerLabel.textContent = labelText;
-
-    const workspacePill = document.getElementById('pixels-ai-model-pill');
-    if (workspacePill) workspacePill.textContent = labelText;
-
     const settingsBadge = document.getElementById('ai-detected-badge');
     if (settingsBadge) {
         settingsBadge.textContent = detected?.message || labelText;
@@ -179,6 +173,7 @@ export async function submitAiPromptText(text) {
             },
             body: JSON.stringify({
                 apiKey: state.aiApiKey,
+                role: state.role,
                 system: buildSystemContext(),
                 prompt: clean,
                 offlineFallbackText: offlineText

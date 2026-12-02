@@ -1,7 +1,7 @@
 import { state, createDefaultAiSessions } from './state.js';
 import { el, clear, renderRichMarkdown } from './dom.js';
 import { createIcon } from './icons.js';
-import { buildSystemContext, generateOfflineAiResponse, updateAiModeLabels } from './aiAssistant.js';
+import { buildSystemContext, generateOfflineAiResponse } from './aiAssistant.js';
 
 let isGenerating = false;
 
@@ -45,61 +45,72 @@ function showCourseDocStatus(msg, isError = false) {
 
 export function renderCourseDocsPanel() {
     const isProf = state.role === 'professor';
-    const profControls = document.getElementById('course-docs-prof-controls');
-    const studentHint = document.getElementById('course-docs-student-hint');
+    const profDrawer = document.getElementById('course-docs-prof-drawer');
+    const studentStatus = document.getElementById('course-docs-student-status');
+    const studentLabel = document.getElementById('course-docs-student-label');
+    const profCount = document.getElementById('course-prof-count');
     const listEl = document.getElementById('course-docs-list');
-    const countPill = document.getElementById('pixels-ai-docs-pill');
+    const headerPill = document.getElementById('pixels-ai-docs-pill');
 
-    if (profControls) profControls.hidden = !isProf;
-    if (studentHint) studentHint.hidden = isProf;
+    if (profDrawer) profDrawer.hidden = !isProf;
+    if (studentStatus) studentStatus.hidden = isProf;
 
-    const docs = Array.isArray(state.courseDocs) ? state.courseDocs : [];
-    if (countPill) {
-        countPill.textContent = docs.length > 0
-            ? `Course Docs: ${docs.length} active`
-            : 'Course Docs: 0';
+    const docs = isProf && Array.isArray(state.courseDocs) ? state.courseDocs : [];
+    const hasDocs = Boolean(state.hasCourseDocs || docs.length > 0);
+
+    if (studentLabel) {
+        studentLabel.textContent = hasDocs ? 'Course Materials: Loaded' : 'Course Materials: None';
+    }
+    if (studentStatus) {
+        studentStatus.classList.toggle('loaded', hasDocs);
+    }
+    if (headerPill) {
+        headerPill.hidden = !hasDocs;
+        headerPill.textContent = 'Course Materials Active';
+    }
+    if (profCount) {
+        profCount.textContent = String(docs.length);
     }
 
-    if (!listEl) return;
-    clear(listEl);
+    if (!isProf || !listEl) {
+        if (listEl) clear(listEl);
+        return;
+    }
 
+    clear(listEl);
     if (docs.length === 0) {
         listEl.appendChild(
             el('div', {
                 className: 'course-doc-empty',
-                textContent: isProf
-                    ? 'Upload syllabi, lecture notes, or PDFs so Pixels AI answers course-specific questions for all students.'
-                    : 'No course documents synced yet from your instructor.'
+                textContent: 'No materials uploaded yet.'
             })
         );
         return;
     }
 
     for (const doc of docs) {
-        const children = [
-            el('div', { className: 'course-doc-info' }, [
-                el('span', { className: 'course-doc-title', textContent: doc.title }),
-                el('small', { textContent: `${doc.chunkCount} chunks · ${doc.uploadedBy || 'Instructor'}` })
-            ])
-        ];
-
-        if (isProf) {
-            children.push(
+        listEl.appendChild(
+            el('div', { className: 'course-doc-item' }, [
+                el('div', { className: 'course-doc-info' }, [
+                    el('span', { className: 'course-doc-title', textContent: doc.title }),
+                    el('small', { textContent: `${doc.chunkCount} chunks` })
+                ]),
                 el('button', {
                     type: 'button',
                     className: 'icon-ghost-btn',
-                    title: 'Remove course document',
+                    title: 'Remove document',
                     onClick: () => deleteCourseDoc(doc.id)
                 }, [createIcon('trash', 14)])
-            );
-        }
-
-        listEl.appendChild(el('div', { className: 'course-doc-item' }, children));
+            ])
+        );
     }
 }
 
 export function receiveCourseDocsUpdated(payload) {
-    state.courseDocs = Array.isArray(payload?.docs) ? payload.docs : [];
+    state.hasCourseDocs = Boolean(payload?.hasDocs ?? (payload?.docs?.length > 0));
+    state.courseDocs = state.role === 'professor' && Array.isArray(payload?.docs)
+        ? payload.docs
+        : [];
     renderCourseDocsPanel();
 }
 
@@ -109,7 +120,7 @@ async function uploadCourseDoc({ title, content, file }) {
         return;
     }
 
-    showCourseDocStatus('Indexing course material...');
+    showCourseDocStatus('Indexing...');
     try {
         const body = {
             title,
@@ -139,8 +150,9 @@ async function uploadCourseDoc({ title, content, file }) {
         }
 
         state.courseDocs = data.docs || [];
+        state.hasCourseDocs = state.courseDocs.length > 0;
         renderCourseDocsPanel();
-        showCourseDocStatus(`Indexed "${data.doc.title}" (${data.doc.chunkCount} chunks) & synced to class.`);
+        showCourseDocStatus(`Added "${data.doc.title}".`);
     } catch (err) {
         showCourseDocStatus(`Upload failed: ${err.message}`, true);
     }
@@ -159,8 +171,9 @@ async function deleteCourseDoc(docId) {
         const data = await res.json();
         if (res.ok) {
             state.courseDocs = data.docs || [];
+            state.hasCourseDocs = state.courseDocs.length > 0;
             renderCourseDocsPanel();
-            showCourseDocStatus('Removed course document.');
+            showCourseDocStatus('Removed.');
         } else {
             showCourseDocStatus(data.error || res.statusText, true);
         }
@@ -185,7 +198,6 @@ function renderSessionList() {
                     renderPixelsAiWorkspace();
                 }
             }, [
-                createIcon('message', 14),
                 el('span', { textContent: session.title })
             ]),
             state.aiSessions.length > 1
@@ -211,7 +223,7 @@ function createNewAiSession() {
     const id = `ai-session-${Date.now()}`;
     state.aiSessions.unshift({
         id,
-        title: `New Chat ${state.aiSessions.length + 1}`,
+        title: `Chat ${state.aiSessions.length + 1}`,
         messages: []
     });
     state.activeAiSessionId = id;
@@ -228,36 +240,30 @@ function renderChatStream() {
     const session = getActiveSession();
     if (titleEl) titleEl.textContent = session.title;
 
+    const inner = el('div', { className: 'ai-messages-inner' });
+
     if (session.messages.length === 0 && !isGenerating) {
         const starters = [
-            { title: 'Course Syllabus & Policies', prompt: 'Summarize the key deadlines and grading policies from our course documents.' },
-            { title: 'Debug Code Lab Script', prompt: 'Review my active Code Lab code and suggest improvements or edge-case fixes.' },
-            { title: 'Audit FL Fairness & Privacy', prompt: 'Explain our current Federated Learning privacy budget (epsilon) and fairness gaps.' },
-            { title: 'Compare Byzantine Defenses', prompt: 'Compare FedAvg, Median, and Krum under poisoning and non-IID client skew.' }
+            'What are the key course deadlines and grading rules?',
+            'Review my active Code Lab code',
+            'Explain our current FL fairness and privacy metrics',
+            'Compare FedAvg vs Krum under poisoning'
         ];
 
-        const grid = el('div', { className: 'ai-welcome-grid' }, starters.map((st) =>
-            el('button', {
-                type: 'button',
-                className: 'ai-starter-card hover-target',
-                onClick: () => sendPixelsAiPrompt(st.prompt)
-            }, [
-                el('strong', { textContent: st.title }),
-                el('span', { textContent: st.prompt })
-            ])
-        ));
-
-        stream.appendChild(
-            el('div', { className: 'ai-empty-state' }, [
-                el('h3', { textContent: 'Ask Pixels AI anything about your course or lab.' }),
-                el('p', {
-                    textContent: state.courseDocs.length > 0
-                        ? `${state.courseDocs.length} instructor course document(s) are indexed and ready for grounded answers.`
-                        : 'Auto-detects OpenAI (GPT 5.4 nano), Gemini (Gemini 3.8 flash), Meta (Meta spark 1.3 spark contributor), or local backup.'
-                }),
-                grid
+        inner.appendChild(
+            el('div', { className: 'ai-empty-state minimal' }, [
+                el('h3', { textContent: 'How can I help?' }),
+                el('div', { className: 'ai-starter-pills' }, starters.map((prompt) =>
+                    el('button', {
+                        type: 'button',
+                        className: 'ai-starter-pill hover-target',
+                        textContent: prompt,
+                        onClick: () => sendPixelsAiPrompt(prompt)
+                    })
+                ))
             ])
         );
+        stream.appendChild(inner);
         return;
     }
 
@@ -270,34 +276,31 @@ function renderChatStream() {
             bubbleBody.textContent = msg.text;
         }
 
-        const headerMeta = el('div', { className: 'ai-bubble-meta' }, [
-            el('span', {
-                textContent: msg.role === 'user'
-                    ? (state.username || 'You')
-                    : `Pixels AI · ${msg.modelLabel || 'Auto'}`
-            }),
-            el('span', {
-                textContent: msg.timestamp
-                    ? new Date(msg.timestamp).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
-                    : ''
-            })
-        ]);
-
-        const card = el('article', { className: `ai-bubble ${msg.role}` }, [
-            headerMeta,
+        const card = el('article', { className: `ai-bubble minimal ${msg.role}` }, [
+            msg.role === 'assistant'
+                ? el('div', { className: 'ai-bubble-label', textContent: 'Pixels AI' })
+                : null,
             msg.warning ? el('div', { className: 'ai-warning-note', textContent: msg.warning }) : null,
             bubbleBody
         ]);
 
-        if (Array.isArray(msg.citations) && msg.citations.length > 0) {
-            const uniqueTitles = [...new Set(msg.citations.map((c) => c.title))];
-            card.appendChild(
-                el('div', { className: 'citation-bar' }, [
-                    createIcon('book', 13),
-                    el('span', { textContent: 'Sources:' }),
-                    ...uniqueTitles.map((t) => el('span', { className: 'citation-chip', textContent: t }))
-                ])
-            );
+        if (msg.role === 'assistant' && msg.grounded) {
+            if (state.role === 'professor' && Array.isArray(msg.citations) && msg.citations.length > 0) {
+                const uniqueTitles = [...new Set(msg.citations.map((c) => c.title))];
+                card.appendChild(
+                    el('div', { className: 'citation-bar' }, [
+                        createIcon('book', 12),
+                        ...uniqueTitles.map((t) => el('span', { className: 'citation-chip', textContent: t }))
+                    ])
+                );
+            } else {
+                card.appendChild(
+                    el('div', { className: 'citation-bar' }, [
+                        createIcon('book', 12),
+                        el('span', { textContent: 'Grounded in course materials' })
+                    ])
+                );
+            }
         }
 
         if (msg.role === 'assistant') {
@@ -324,19 +327,19 @@ function renderChatStream() {
                         type: 'button',
                         className: 'ai-msg-action',
                         onClick: () => regenerateLastReply()
-                    }, [createIcon('refresh', 12), 'Regenerate'])
+                    }, [createIcon('refresh', 12), 'Retry'])
                 );
             }
             card.appendChild(el('div', { className: 'ai-msg-actions' }, actions));
         }
 
-        stream.appendChild(card);
+        inner.appendChild(card);
     });
 
     if (isGenerating) {
-        stream.appendChild(
-            el('div', { className: 'ai-bubble assistant ai-thinking' }, [
-                el('div', { className: 'ai-bubble-meta' }, [el('span', { textContent: 'Pixels AI · Thinking' })]),
+        inner.appendChild(
+            el('div', { className: 'ai-bubble minimal assistant ai-thinking' }, [
+                el('div', { className: 'ai-bubble-label', textContent: 'Pixels AI' }),
                 el('div', { className: 'typing-dots' }, [
                     el('span'),
                     el('span'),
@@ -346,6 +349,7 @@ function renderChatStream() {
         );
     }
 
+    stream.appendChild(inner);
     stream.scrollTop = stream.scrollHeight;
 }
 
@@ -379,6 +383,7 @@ async function queryBackendAi(promptText, session) {
             },
             body: JSON.stringify({
                 apiKey: state.aiApiKey,
+                role: state.role,
                 system: sys,
                 prompt: promptText,
                 offlineFallbackText: offlineText
@@ -390,28 +395,17 @@ async function queryBackendAi(promptText, session) {
             session.messages.push({
                 role: 'assistant',
                 text: offlineText,
-                modelLabel: 'Built-in Offline Backup',
+                grounded: false,
+                citations: [],
                 warning: data.error || res.statusText,
                 timestamp: new Date().toISOString()
             });
         } else {
-            if (data.modelLabel) {
-                state.aiDetected = {
-                    provider: data.provider,
-                    modelLabel: data.modelLabel,
-                    modelId: data.modelId,
-                    detectionMethod: data.detectionMethod
-                };
-                updateAiModeLabels({
-                    modelLabel: data.modelLabel,
-                    message: `Active: ${data.modelLabel}`
-                });
-            }
             session.messages.push({
                 role: 'assistant',
                 text: data.response || offlineText,
-                modelLabel: data.modelLabel || 'Auto',
-                citations: data.citations || [],
+                grounded: Boolean(data.grounded),
+                citations: state.role === 'professor' ? (data.citations || []) : [],
                 warning: data.warning || '',
                 timestamp: new Date().toISOString()
             });
@@ -420,7 +414,8 @@ async function queryBackendAi(promptText, session) {
         session.messages.push({
             role: 'assistant',
             text: offlineText,
-            modelLabel: 'Built-in Offline Backup',
+            grounded: false,
+            citations: [],
             warning: err.message,
             timestamp: new Date().toISOString()
         });
@@ -437,7 +432,7 @@ export async function sendPixelsAiPrompt(rawText) {
 
     const session = getActiveSession();
     if (session.messages.length === 0) {
-        session.title = promptText.length > 34 ? `${promptText.slice(0, 33)}…` : promptText;
+        session.title = promptText.length > 28 ? `${promptText.slice(0, 27)}…` : promptText;
     }
 
     session.messages.push({
@@ -465,13 +460,9 @@ function exportActiveChatMarkdown() {
     const session = getActiveSession();
     const lines = [`# ${session.title}`, ''];
     for (const m of session.messages) {
-        lines.push(`## ${m.role === 'user' ? (state.username || 'User') : `Pixels AI (${m.modelLabel || 'Auto'})`}`);
+        lines.push(`## ${m.role === 'user' ? (state.username || 'User') : 'Pixels AI'}`);
         lines.push('');
         lines.push(m.text);
-        if (Array.isArray(m.citations) && m.citations.length > 0) {
-            lines.push('');
-            lines.push(`Sources: ${[...new Set(m.citations.map((c) => c.title))].join(', ')}`);
-        }
         lines.push('');
     }
     const blob = new Blob([lines.join('\n')], { type: 'text/markdown;charset=utf-8' });
@@ -497,7 +488,7 @@ export function initPixelsAiChat() {
     document.getElementById('clearAiChatBtn')?.addEventListener('click', () => {
         const session = getActiveSession();
         session.messages = [];
-        session.title = 'Course & Research Assistant';
+        session.title = 'New Chat';
         renderPixelsAiWorkspace();
     });
 
@@ -543,7 +534,7 @@ export function initPixelsAiChat() {
         const title = titleInput?.value.trim() || '';
         const content = contentInput?.value.trim() || '';
         if (!title || !content) {
-            showCourseDocStatus('Enter both a document title and course content.', true);
+            showCourseDocStatus('Enter both a title and content.', true);
             return;
         }
         await uploadCourseDoc({ title, content });

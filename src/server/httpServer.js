@@ -131,7 +131,11 @@ async function createAppServer(options = {}) {
                     });
                     sendToLocalClients({
                         type: 'COURSE_DOCS_UPDATED',
-                        payload: { docs, syncedFrom: payload.instructor || sender || 'Professor' }
+                        payload: {
+                            hasDocs: docs.length > 0,
+                            docs: localRole === 'professor' ? docs : [],
+                            syncedFrom: payload.instructor || sender || 'Professor'
+                        }
                     });
                 }
                 return;
@@ -192,16 +196,34 @@ async function createAppServer(options = {}) {
                 localRole = 'professor';
                 discovery.startHosting(data.lanName);
                 sendStatus();
+                sendToLocalClients({
+                    type: 'COURSE_DOCS_UPDATED',
+                    payload: { hasDocs: courseStore.listSummaries().length > 0, docs: courseStore.listSummaries() }
+                });
                 break;
 
             case 'JOIN_LAN':
                 username = typeof data.username === 'string' ? data.username.trim().slice(0, 64) : '';
                 localRole = data.role === 'professor' ? 'professor' : 'student';
                 mesh.connectToPeer(data.ip, data.port);
+                sendToLocalClients({
+                    type: 'COURSE_DOCS_UPDATED',
+                    payload: {
+                        hasDocs: courseStore.listSummaries().length > 0,
+                        docs: localRole === 'professor' ? courseStore.listSummaries() : []
+                    }
+                });
                 break;
 
             case 'SET_ROLE':
                 localRole = data.role === 'professor' ? 'professor' : 'student';
+                sendToLocalClients({
+                    type: 'COURSE_DOCS_UPDATED',
+                    payload: {
+                        hasDocs: courseStore.listSummaries().length > 0,
+                        docs: localRole === 'professor' ? courseStore.listSummaries() : []
+                    }
+                });
                 break;
 
             case 'DISCONNECT':
@@ -314,7 +336,12 @@ async function createAppServer(options = {}) {
         if (!constantTimeTokenMatch(sessionToken, providedToken)) {
             return res.status(403).json({ error: 'Unauthorized local API request.' });
         }
-        res.json({ docs: courseStore.listSummaries() });
+        const docs = courseStore.listSummaries();
+        const role = req.get('X-Pixels-Role') || localRole;
+        res.json({
+            hasDocs: docs.length > 0,
+            docs: role === 'professor' ? docs : []
+        });
     });
 
     app.post('/api/course-docs', (req, res) => {
@@ -360,7 +387,10 @@ async function createAppServer(options = {}) {
             });
             sendToLocalClients({
                 type: 'COURSE_DOCS_UPDATED',
-                payload: { docs }
+                payload: {
+                    hasDocs: docs.length > 0,
+                    docs: localRole === 'professor' ? docs : []
+                }
             });
             mesh.broadcastLocalEvent(uploadedBy, 'course_docs_sync', {
                 docs: courseStore.exportSnapshot(),
@@ -394,7 +424,10 @@ async function createAppServer(options = {}) {
         appendAudit('COURSE_DOC_REMOVED', username || 'Professor', { docId: req.params.id });
         sendToLocalClients({
             type: 'COURSE_DOCS_UPDATED',
-            payload: { docs }
+            payload: {
+                hasDocs: docs.length > 0,
+                docs: localRole === 'professor' ? docs : []
+            }
         });
         mesh.broadcastLocalEvent(username || 'Professor', 'course_docs_sync', {
             docs: courseStore.exportSnapshot(),
@@ -436,19 +469,23 @@ async function createAppServer(options = {}) {
                 system: groundedSystem,
                 offlineFallbackText: groundedOffline
             });
-            const citations = retrieved.map((r) => ({
-                docId: r.docId,
-                title: r.title,
-                snippet: r.snippet.slice(0, 180),
-                score: r.score
-            }));
+            const grounded = retrieved.length > 0;
+            const role = req.body?.role || localRole;
+            const citations = role === 'professor'
+                ? retrieved.map((r) => ({
+                    docId: r.docId,
+                    title: r.title,
+                    snippet: r.snippet.slice(0, 180),
+                    score: r.score
+                }))
+                : [];
             appendAudit('AI_QUERY', username || 'local', {
                 provider: result.provider,
                 modelLabel: result.modelLabel,
                 detectionMethod: result.detectionMethod,
-                groundedDocs: citations.length
+                grounded
             });
-            res.json({ ...result, citations });
+            res.json({ ...result, grounded, citations });
         } catch (err) {
             res.status(400).json({ error: err.message });
         }
@@ -532,9 +569,13 @@ async function createAppServer(options = {}) {
         localClients.add(ws);
         sendStatus(ws);
         sendDiscoveredLans(ws);
+        const docs = courseStore.listSummaries();
         ws.send(JSON.stringify({
             type: 'COURSE_DOCS_UPDATED',
-            payload: { docs: courseStore.listSummaries() }
+            payload: {
+                hasDocs: docs.length > 0,
+                docs: localRole === 'professor' ? docs : []
+            }
         }));
 
         ws.on('message', (raw) => {
