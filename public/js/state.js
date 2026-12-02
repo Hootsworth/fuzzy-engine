@@ -145,7 +145,7 @@ export const state = {
         rejectedUsers: []
     },
 
-    currentColor: '#1a1a1a',
+    currentColor: '#f2f2f2',
     strokes: [],
     remoteCursors: new Map(),
 

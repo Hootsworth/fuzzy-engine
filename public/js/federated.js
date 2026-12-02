@@ -47,8 +47,8 @@ export function drawLossChart() {
     const losses = state.flModel.lossHistory;
     const accs = state.flModel.accuracyHistory;
     if (losses.length === 0) {
-        ctx.fillStyle = 'rgba(26,26,26,0.45)';
-        ctx.font = 'bold 12px sans-serif';
+        ctx.fillStyle = '#8b949e';
+        ctx.font = '500 12px Inter, system-ui, sans-serif';
         ctx.fillText('No training data yet. Train locally or run a 5-Node Cohort Round to plot Loss & Accuracy.', 20, canvas.height / 2);
         return;
     }
@@ -59,13 +59,24 @@ export function drawLossChart() {
     const plotW = Math.max(canvas.width - padX * 2, 10);
     const plotH = Math.max(canvas.height - padTop - padBottom, 10);
 
+    // Subtle VoltAgent hairline gridlines
+    ctx.strokeStyle = 'rgba(61, 58, 57, 0.65)';
+    ctx.lineWidth = 1;
+    [0.25, 0.5, 0.75].forEach((frac) => {
+        const gy = padTop + frac * plotH;
+        ctx.beginPath();
+        ctx.moveTo(padX, gy);
+        ctx.lineTo(padX + plotW, gy);
+        ctx.stroke();
+    });
+
     const maxLoss = Math.max(...losses, 0.5);
     const minLoss = Math.min(...losses, 0);
     const lossRange = Math.max(maxLoss - minLoss, 1e-6);
 
     ctx.beginPath();
-    ctx.strokeStyle = '#ff90e8';
-    ctx.lineWidth = 4;
+    ctx.strokeStyle = '#fbbf24';
+    ctx.lineWidth = 2.5;
     ctx.lineJoin = 'round';
     ctx.lineCap = 'round';
     losses.forEach((loss, i) => {
@@ -79,8 +90,8 @@ export function drawLossChart() {
     const validAccs = accs.filter((v) => typeof v === 'number' && Number.isFinite(v));
     if (validAccs.length > 0) {
         ctx.beginPath();
-        ctx.strokeStyle = '#0d9488';
-        ctx.lineWidth = 3;
+        ctx.strokeStyle = '#00d992';
+        ctx.lineWidth = 2.5;
         accs.forEach((acc, i) => {
             if (typeof acc !== 'number') return;
             const x = padX + (accs.length === 1 ? plotW / 2 : (i / (accs.length - 1)) * plotW);

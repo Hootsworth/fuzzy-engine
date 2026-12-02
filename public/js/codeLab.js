@@ -265,7 +265,7 @@ export function renderCodeLab() {
             el('div', { className: 'editor-container' }, [
                 el('div', { className: 'editor-badge-header' }, [
                     el('span', { textContent: `Host Workspace (${langTag})` }),
-                    el('span', { className: 'badge', style: { background: 'var(--accent-2)' }, textContent: 'Live Host' })
+                    el('span', { className: 'badge badge-host', textContent: 'Live Host' })
                 ]),
                 hostTextarea
             ])
@@ -274,7 +274,7 @@ export function renderCodeLab() {
             el('div', { className: 'editor-container' }, [
                 el('div', { className: 'editor-badge-header' }, [
                     el('span', { id: 'inspector-title', textContent: state.activeCodeOwner ? `Student Inspector: ${state.activeCodeOwner}` : 'Student Inspector: Select a student' }),
-                    el('span', { className: 'badge', style: { background: 'var(--accent-3)' }, textContent: 'Classroom Monitor' })
+                    el('span', { className: 'badge badge-monitor', textContent: 'Classroom Monitor' })
                 ]),
                 inspectorTextarea
             ])
@@ -327,7 +327,7 @@ export function renderCodeLab() {
             el('div', { className: 'editor-container' }, [
                 el('div', { className: 'editor-badge-header' }, [
                     el('span', { textContent: `Your Student Workspace (${langTag})` }),
-                    el('span', { className: 'badge', style: { background: 'var(--accent-4)' }, textContent: 'Editable' })
+                    el('span', { className: 'badge badge-editable', textContent: 'Editable' })
                 ]),
                 studentTextarea
             ])

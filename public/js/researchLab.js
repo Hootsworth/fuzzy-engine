@@ -31,8 +31,8 @@ export function drawResearchChart() {
 
     const report = state.lastExperimentReport;
     if (!report || !Array.isArray(report.summaryRows) || report.summaryRows.length === 0) {
-        ctx.fillStyle = 'rgba(26,26,26,0.45)';
-        ctx.font = 'bold 12px sans-serif';
+        ctx.fillStyle = '#8b949e';
+        ctx.font = '500 12px Inter, system-ui, sans-serif';
         ctx.fillText('Select a CARA preset and click "Run Benchmark Sweep" to plot Accuracy, Fairness DPD, and MIA AUC.', 20, canvas.height / 2);
         return;
     }
@@ -48,7 +48,7 @@ export function drawResearchChart() {
     const barW = Math.min(28, Math.max(10, groupW * 0.28));
 
     // Baseline grid lines at 0.5 and 1.0
-    ctx.strokeStyle = 'rgba(26,26,26,0.1)';
+    ctx.strokeStyle = 'rgba(61, 58, 57, 0.7)';
     ctx.lineWidth = 1;
     [0.5, 1.0].forEach((v) => {
         const y = padTop + (1 - v) * plotH;
@@ -64,21 +64,21 @@ export function drawResearchChart() {
         const accH = acc * plotH;
         const accY = padTop + plotH - accH;
 
-        ctx.fillStyle = r.minorityRejectedRounds > 0 ? '#ffc900' : '#90e8ff';
-        ctx.strokeStyle = '#1a1a1a';
-        ctx.lineWidth = 2;
+        ctx.fillStyle = r.minorityRejectedRounds > 0 ? '#fbbf24' : '#00d992';
+        ctx.strokeStyle = 'rgba(255, 255, 255, 0.14)';
+        ctx.lineWidth = 1;
         ctx.fillRect(cx - barW - 2, accY, barW, accH);
         ctx.strokeRect(cx - barW - 2, accY, barW, accH);
 
         const secondaryVal = typeof r.dpd === 'number' ? r.dpd : (r.miaAuc ?? 0);
         const secH = Math.max(0, Math.min(1, secondaryVal)) * plotH;
         const secY = padTop + plotH - secH;
-        ctx.fillStyle = '#ff90e8';
+        ctx.fillStyle = '#38bdf8';
         ctx.fillRect(cx + 2, secY, barW, secH);
         ctx.strokeRect(cx + 2, secY, barW, secH);
 
-        ctx.fillStyle = '#1a1a1a';
-        ctx.font = 'bold 10px sans-serif';
+        ctx.fillStyle = '#bdbdbd';
+        ctx.font = '500 10px SFMono-Regular, Menlo, monospace';
         ctx.textAlign = 'center';
         const shortLabel = r.label.length > 13 ? `${r.label.slice(0, 12)}…` : r.label;
         ctx.fillText(shortLabel, cx, padTop + plotH + 16);

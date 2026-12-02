@@ -7,7 +7,6 @@
     <link rel="stylesheet" href="/styles/main.css">
 </head>
 <body class="basic-cursor">
-    <div class="film-grain"></div>
     <div class="cursor-dot"></div>
     <div class="cursor-outline"></div>
 
@@ -22,7 +21,7 @@
                         <circle cx="30" cy="20" r="4.2" class="brand-dot brand-dot-2"></circle>
                         <circle cx="41" cy="20" r="4.2" class="brand-dot brand-dot-3"></circle>
                     </svg>
-                    <h1>Pixels<span style="color: var(--accent-1);">.</span></h1>
+                    <h1>Pixels<span class="brand-dot-accent">.</span></h1>
                 </div>
 
                 <h2 class="login-hero-headline">Build, learn, and audit AI together — right on your local network.</h2>
@@ -112,8 +111,8 @@
                 <div id="host-tab" class="login-tab-content">
                     <form id="hostLanForm">
                         <input id="lanHostInput" type="text" class="neo-input text-input" placeholder="Room Name (e.g. CARA-Lab-101)" autocomplete="off">
-                        <button type="submit" class="btn magnetic-btn" style="width: 100%; font-size: 1rem; padding: 0.95rem;">
-                            <svg class="ui-icon" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"></path></svg>
+                        <button type="submit" class="btn btn-block">
+                            <svg class="ui-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"></path></svg>
                             Start Room on LAN
                         </button>
                     </form>
@@ -121,12 +120,12 @@
 
                 <div id="direct-tab" class="login-tab-content">
                     <form id="directJoinForm">
-                        <div style="display: flex; gap: 0.75rem; margin-bottom: 1rem;">
+                        <div class="key-input-row" style="margin-bottom: 1rem;">
                             <input id="directIpInput" type="text" class="neo-input text-input" placeholder="Host IP (e.g. 127.0.0.1)" autocomplete="off" style="flex: 2; margin-bottom: 0;">
                             <input id="directPortInput" type="number" class="neo-input text-input" placeholder="Port" min="1" max="65535" autocomplete="off" style="flex: 1; margin-bottom: 0;">
                         </div>
-                        <button type="submit" class="btn magnetic-btn" style="width: 100%; font-size: 1rem; padding: 0.95rem;">
-                            <svg class="ui-icon" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17L17 7"></path><path d="M7 7h10v10"></path></svg>
+                        <button type="submit" class="btn btn-block">
+                            <svg class="ui-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17L17 7"></path><path d="M7 7h10v10"></path></svg>
                             Connect to Node
                         </button>
                     </form>
@@ -138,7 +137,7 @@
                         Add AI API key (optional — auto-detected)
                     </summary>
                     <div class="login-ai-body">
-                        <input id="loginApiKeyInput" type="password" class="neo-input text-input" placeholder="Paste any OpenAI, Gemini, or Meta API key" autocomplete="off" style="margin-bottom: 0; padding: 0.7rem 0.9rem; font-size: 0.9rem;">
+                        <input id="loginApiKeyInput" type="password" class="neo-input text-input compact-input" placeholder="Paste any OpenAI, Gemini, or Meta API key" autocomplete="off">
                         <div class="ai-detected-chip" id="login-ai-badge">No API key set. Automatic local/offline backup active.</div>
                     </div>
                 </details>
@@ -150,14 +149,14 @@
         <nav class="sidebar" aria-label="Main navigation">
             <div class="logo">
                 <div class="brand-lockup">
-                    <svg class="brand-mark-svg" viewBox="0 0 64 52" width="52" height="42" aria-hidden="true">
+                    <svg class="brand-mark-svg" viewBox="0 0 64 52" width="44" height="36" aria-hidden="true">
                         <path class="brand-shadow" d="M16 7 H52 A10 10 0 0 1 62 17 V31 A10 10 0 0 1 52 41 H25 L13 49 V41 H16 A10 10 0 0 1 6 31 V17 A10 10 0 0 1 16 7 Z"></path>
                         <path class="brand-body" d="M12 3 H48 A10 10 0 0 1 58 13 V27 A10 10 0 0 1 48 37 H21 L9 45 V37 H12 A10 10 0 0 1 2 27 V13 A10 10 0 0 1 12 3 Z"></path>
                         <circle cx="19" cy="20" r="4.2" class="brand-dot brand-dot-1"></circle>
                         <circle cx="30" cy="20" r="4.2" class="brand-dot brand-dot-2"></circle>
                         <circle cx="41" cy="20" r="4.2" class="brand-dot brand-dot-3"></circle>
                     </svg>
-                    <span>Pixels<span style="color: var(--accent-2);">.</span></span>
+                    <span>Pixels<span class="brand-dot-accent">.</span></span>
                 </div>
             </div>
             <div class="nav-list">
@@ -193,11 +192,11 @@
                     <div class="display-net-details" id="display-net-details">Nodes: 0</div>
                 </div>
                 <div class="user-status-actions">
-                    <button type="button" id="openSettingsBtn" class="btn btn-outline hover-target magnetic-btn" style="flex: 1; padding: 0.6rem 0.4rem; font-size: 0.8rem;">
+                    <button type="button" id="openSettingsBtn" class="btn btn-outline btn-xs hover-target">
                         <svg class="ui-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"></circle><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.78 1 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path></svg>
                         Settings
                     </button>
-                    <button type="button" id="disconnectBtn" class="btn btn-outline hover-target magnetic-btn" style="flex: 1; padding: 0.6rem 0.4rem; font-size: 0.8rem;">Disconnect</button>
+                    <button type="button" id="disconnectBtn" class="btn btn-outline btn-xs hover-target">Disconnect</button>
                 </div>
             </div>
         </nav>
@@ -207,8 +206,8 @@
                 <div class="ai-workspace-layout">
                     <aside class="ai-sidebar-panel hover-target">
                         <div class="ai-sidebar-top">
-                            <h3 style="font-size: 1.2rem; line-height: 1.05;">Pixels AI</h3>
-                            <button type="button" id="newAiChatBtn" class="btn fl-btn-sm magnetic-btn hover-target" style="padding: 0.42rem 0.78rem;">
+                            <h3>Pixels AI</h3>
+                            <button type="button" id="newAiChatBtn" class="btn btn-xs hover-target">
                                 <svg class="ui-icon" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>
                                 New
                             </button>
@@ -235,7 +234,7 @@
                                     <form id="courseNoteForm" class="course-note-form">
                                         <input id="courseDocTitleInput" type="text" class="fl-select text-input" placeholder="Title (e.g. Week 4 Notes)" autocomplete="off">
                                         <textarea id="courseDocContentInput" class="course-note-textarea text-input" placeholder="Paste syllabus, deadlines, or lecture notes..."></textarea>
-                                        <button type="submit" class="btn btn-outline fl-btn-sm hover-target" style="width: 100%;">Add Course Doc</button>
+                                        <button type="submit" class="btn btn-outline fl-btn-sm btn-block hover-target">Add Course Doc</button>
                                     </form>
                                     <div id="course-doc-status" hidden></div>
                                     <div id="course-docs-list" class="course-docs-list"></div>
@@ -246,24 +245,27 @@
 
                     <section class="ai-main-area hover-target">
                         <div class="ai-main-topbar">
-                            <h2 id="pixels-ai-session-title" style="font-size: 1.25rem; line-height: 1.1;">Pixels AI</h2>
+                            <h2 id="pixels-ai-session-title">Pixels AI</h2>
                             <div class="ai-topbar-badges">
                                 <span class="status-chip" id="pixels-ai-docs-pill" hidden>Course Materials Active</span>
-                                <button type="button" id="exportAiChatBtn" class="btn btn-outline fl-btn-sm hover-target" style="padding: 0.32rem 0.7rem;">Export</button>
-                                <button type="button" id="clearAiChatBtn" class="btn btn-outline fl-btn-sm hover-target" style="padding: 0.32rem 0.7rem;">Clear</button>
+                                <button type="button" id="exportAiChatBtn" class="btn btn-outline btn-xs hover-target">Export</button>
+                                <button type="button" id="clearAiChatBtn" class="btn btn-outline btn-xs hover-target">Clear</button>
                             </div>
                         </div>
 
                         <div id="pixels-ai-messages" class="ai-messages-scroll"></div>
 
                         <div class="ai-composer-bar">
-                            <form id="aiWorkspaceForm" class="ai-composer-form">
-                                <textarea id="aiWorkspaceInput" class="ai-workspace-textarea text-input" placeholder="Ask anything..." autocomplete="off"></textarea>
-                                <label class="ai-context-chip" title="Include active Code Lab and FL experiment state">
-                                    <input type="checkbox" id="aiContextToggle" checked>
-                                    <span>Lab Context</span>
-                                </label>
-                                <button type="submit" id="aiWorkspaceSendBtn" class="btn fl-btn-sm magnetic-btn hover-target" style="padding: 0.7rem 1.2rem;">Send</button>
+                            <form id="aiWorkspaceForm" class="ai-composer-form ai-composer-shell">
+                                <label for="aiWorkspaceInput" class="visually-hidden">Message Pixels AI</label>
+                                <textarea id="aiWorkspaceInput" class="ai-workspace-textarea text-input" rows="1" placeholder="Ask anything..." autocomplete="off"></textarea>
+                                <div class="ai-composer-toolbar">
+                                    <label class="ai-context-chip" title="Include active Code Lab and FL experiment state">
+                                        <input type="checkbox" id="aiContextToggle" checked>
+                                        <span>Lab Context</span>
+                                    </label>
+                                    <button type="submit" id="aiWorkspaceSendBtn" class="btn btn-sm ai-send-btn hover-target">Send</button>
+                                </div>
                             </form>
                         </div>
                     </section>
@@ -558,7 +560,7 @@
                         </div>
 
                         <div class="fl-chart-box">
-                            <div class="lab-kicker" style="position: absolute; top: 10px; left: 15px;">Training Loss (Pink) &amp; Eval Accuracy (Teal)</div>
+                            <div class="lab-kicker" style="position: absolute; top: 10px; left: 15px;">Training Loss (Amber) &amp; Eval Accuracy (Green)</div>
                             <canvas id="flLossCanvas" class="fl-chart-canvas"></canvas>
                         </div>
 
@@ -652,7 +654,7 @@
                         <div id="research-findings" class="research-findings"></div>
 
                         <div class="fl-chart-box" style="height: 170px;">
-                            <div class="lab-kicker" style="position: absolute; top: 8px; left: 15px;">Eval Accuracy (Blue / Amber=Min Rejected) vs Fairness DPD / MIA AUC (Pink)</div>
+                            <div class="lab-kicker" style="position: absolute; top: 8px; left: 15px;">Eval Accuracy (Green / Amber = Min Rejected) vs Fairness DPD / MIA AUC (Cyan)</div>
                             <canvas id="researchChartCanvas" class="fl-chart-canvas"></canvas>
                         </div>
 
@@ -674,13 +676,13 @@
 
             <section id="canvas-view" class="content-section">
                 <div class="canvas-toolbar hover-target">
-                    <button type="button" class="tool-btn hover-target active" data-draw-color="#1a1a1a" style="background: #1a1a1a;" aria-label="Black brush"></button>
-                    <button type="button" class="tool-btn hover-target" data-draw-color="#ff90e8" style="background: #ff90e8;" aria-label="Pink brush"></button>
-                    <button type="button" class="tool-btn hover-target" data-draw-color="#ffc900" style="background: #ffc900;" aria-label="Yellow brush"></button>
-                    <button type="button" class="tool-btn hover-target" data-draw-color="#90e8ff" style="background: #90e8ff;" aria-label="Blue brush"></button>
-                    <button type="button" class="tool-btn hover-target" data-draw-color="#c9ff90" style="background: #c9ff90;" aria-label="Green brush"></button>
+                    <button type="button" class="tool-btn hover-target active" data-draw-color="#f2f2f2" style="background: #f2f2f2;" aria-label="White brush"></button>
+                    <button type="button" class="tool-btn hover-target" data-draw-color="#00d992" style="background: #00d992;" aria-label="Green brush"></button>
+                    <button type="button" class="tool-btn hover-target" data-draw-color="#38bdf8" style="background: #38bdf8;" aria-label="Cyan brush"></button>
+                    <button type="button" class="tool-btn hover-target" data-draw-color="#fbbf24" style="background: #fbbf24;" aria-label="Amber brush"></button>
+                    <button type="button" class="tool-btn hover-target" data-draw-color="#f472b6" style="background: #f472b6;" aria-label="Rose brush"></button>
                     <div class="toolbar-divider"></div>
-                    <button type="button" id="clearCanvasBtn" class="action-btn hover-target magnetic-btn">Clear Board</button>
+                    <button type="button" id="clearCanvasBtn" class="action-btn hover-target">Clear Board</button>
                 </div>
                 <canvas id="syncCanvas"></canvas>
             </section>
@@ -711,16 +713,16 @@
             <div class="settings-row">
                 <label for="aiApiKeyInput">AI API Key (Auto-Detected)</label>
                 <div class="key-input-row">
-                    <input id="aiApiKeyInput" type="password" class="neo-input text-input" placeholder="Paste OpenAI, Gemini, or Meta API key" autocomplete="off" style="margin-bottom: 0; padding: 0.85rem 1rem; font-size: 0.95rem;">
+                    <input id="aiApiKeyInput" type="password" class="neo-input text-input compact-input" placeholder="Paste OpenAI, Gemini, or Meta API key" autocomplete="off">
                     <button type="button" id="toggleApiKeyVisibilityBtn" class="btn btn-outline fl-btn-sm hover-target">Show</button>
                     <button type="button" id="clearApiKeyBtn" class="btn btn-outline fl-btn-sm hover-target">Clear</button>
                 </div>
                 <div class="ai-detected-chip" id="ai-detected-badge">Provider and model are detected automatically with backup fallback.</div>
-                <button type="button" id="testAiKeyBtn" class="btn btn-outline hover-target magnetic-btn" style="padding: 0.6rem; font-size: 0.85rem;">Verify Key</button>
-                <div id="ai-test-status" style="font-size: 0.8rem; font-weight: 700; opacity: 0.8; display: flex; align-items: center; gap: 0.35rem;"></div>
+                <button type="button" id="testAiKeyBtn" class="btn btn-outline btn-sm hover-target">Verify Key</button>
+                <div id="ai-test-status" class="ai-test-status-row"></div>
             </div>
 
-            <button type="button" id="saveSettingsBtn" class="btn magnetic-btn hover-target" style="width: 100%; margin-top: 0.5rem;">Save &amp; Close</button>
+            <button type="button" id="saveSettingsBtn" class="btn btn-block hover-target" style="margin-top: 0.25rem;">Save &amp; Close</button>
         </div>
     </div>
 
@@ -728,9 +730,9 @@
     <aside id="ai-assistant-drawer" class="ai-drawer" aria-label="AI Assistant">
         <div class="ai-header">
             <div>
-                <h3 style="font-size: 1.2rem; line-height: 1;">Pixels AI</h3>
+                <h3>Pixels AI</h3>
             </div>
-            <button type="button" id="closeAiDrawerBtn" class="action-btn hover-target" style="color: #fff;" aria-label="Close AI drawer">
+            <button type="button" id="closeAiDrawerBtn" class="action-btn drawer-close-btn hover-target" aria-label="Close AI drawer">
                 <svg class="ui-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
             </button>
         </div>

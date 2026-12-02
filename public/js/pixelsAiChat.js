@@ -503,9 +503,19 @@ export function initPixelsAiChat() {
     const inputEl = document.getElementById('aiWorkspaceInput');
     const form = document.getElementById('aiWorkspaceForm');
     if (inputEl && form) {
+        const supportsFieldSizing = typeof CSS !== 'undefined' && typeof CSS.supports === 'function' && CSS.supports('field-sizing', 'content');
+        const syncComposerHeight = () => {
+            if (supportsFieldSizing) return;
+            inputEl.style.height = 'auto';
+            inputEl.style.height = `${Math.min(inputEl.scrollHeight, 160)}px`;
+        };
+        if (!supportsFieldSizing) {
+            inputEl.addEventListener('input', syncComposerHeight);
+        }
         inputEl.addEventListener('keydown', (e) => {
             if (e.key === 'Enter' && !e.shiftKey) {
                 e.preventDefault();
+                if (e.isComposing || e.keyCode === 229) return;
                 form.requestSubmit();
             }
         });
@@ -514,6 +524,9 @@ export function initPixelsAiChat() {
             const text = inputEl.value.trim();
             if (!text) return;
             inputEl.value = '';
+            if (!supportsFieldSizing) {
+                inputEl.style.height = 'auto';
+            }
             sendPixelsAiPrompt(text);
         });
     }

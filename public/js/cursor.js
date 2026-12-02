@@ -59,7 +59,7 @@ export function initCursor() {
         if (target.closest('.hover-target') && cursorOutline) {
             cursorOutline.style.width = '60px';
             cursorOutline.style.height = '60px';
-            cursorOutline.style.backgroundColor = 'rgba(26, 26, 26, 0.05)';
+            cursorOutline.style.backgroundColor = 'rgba(0, 217, 146, 0.12)';
             cursorOutline.style.borderColor = 'transparent';
         }
         const mag = target.closest('.magnetic-btn');

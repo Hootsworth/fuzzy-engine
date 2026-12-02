@@ -49,7 +49,7 @@ export function isSafeDownloadDataUrl(url) {
     return typeof url === 'string' && SAFE_DOWNLOAD_DATA_URL_RE.test(url);
 }
 
-export function sanitizeColor(color, fallback = '#1a1a1a') {
+export function sanitizeColor(color, fallback = '#f2f2f2') {
     if (typeof color === 'string' && HEX_COLOR_RE.test(color.trim())) {
         return color.trim();
     }

@@ -243,18 +243,18 @@ function initSettings() {
             if (!res.ok || !data.ok) {
                 statusDiv.appendChild(createIcon('alert', 14));
                 statusDiv.appendChild(document.createTextNode(` ${data.message || data.error || res.statusText}`));
-                statusDiv.style.color = '#b91c1c';
+                statusDiv.style.color = '#f87171';
             } else {
                 statusDiv.appendChild(createIcon('check', 14));
                 statusDiv.appendChild(document.createTextNode(` ${data.message}`));
-                statusDiv.style.color = '#15803d';
+                statusDiv.style.color = '#00d992';
                 syncAiDetectionBadge(apiKey);
             }
         } catch (err) {
             clear(statusDiv);
             statusDiv.appendChild(createIcon('alert', 14));
             statusDiv.appendChild(document.createTextNode(` Verification failed: ${err.message}`));
-            statusDiv.style.color = '#b91c1c';
+            statusDiv.style.color = '#f87171';
         }
     });
 

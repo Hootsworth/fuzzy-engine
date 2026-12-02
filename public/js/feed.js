@@ -4,7 +4,7 @@ import { createIcon } from './icons.js';
 import { sendMeshEvent } from './network.js';
 
 const MAX_ATTACHMENT_BYTES = 5 * 1024 * 1024;
-const AVATAR_COLORS = ['#ff90e8', '#ffc900', '#90e8ff', '#c9ff90'];
+const AVATAR_COLORS = ['#00d992', '#2fd6a1', '#10b981', '#38bdf8'];
 const openRepliesSet = new Set();
 
 function avatarColorFor(name) {
