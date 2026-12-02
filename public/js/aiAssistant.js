@@ -1,9 +1,9 @@
 import { state } from './state.js';
 import { el, renderFormattedText } from './dom.js';
 
-function buildSystemContext() {
+export function buildSystemContext() {
     const parts = [
-        `You are the AI assistant inside Pixels (user: ${state.username || 'local'}, role: ${state.role}, active tab: ${state.activeView}).`
+        `You are Pixels AI helping ${state.username || 'local'} (role: ${state.role}, active view: ${state.activeView}).`
     ];
 
     if (state.activeView === 'federated') {
@@ -49,7 +49,7 @@ function appendAiMessage(msgText, sender) {
     return div;
 }
 
-function generateOfflineAiResponse(prompt) {
+export function generateOfflineAiResponse(prompt) {
     const p = prompt.toLowerCase();
     const m = state.flModel;
     if ((p.includes('governance') || p.includes('review') || p.includes('benchmark') || p.includes('sweep')) && state.lastExperimentReport) {
@@ -106,13 +106,16 @@ function generateOfflineAiResponse(prompt) {
     return `[Built-in Offline Backup]: Processed "${prompt}" for active view "${state.activeView}". Paste any OpenAI, Gemini, or Meta API key in Settings (or on Sign-In) for automatic model routing.`;
 }
 
-function updateAiModeLabels(detected) {
+export function updateAiModeLabels(detected) {
     const labelText = detected?.modelLabel
         ? `Auto Model: ${detected.modelLabel}`
         : 'Auto Model: Local Backup';
 
     const drawerLabel = document.getElementById('ai-mode-label');
     if (drawerLabel) drawerLabel.textContent = labelText;
+
+    const workspacePill = document.getElementById('pixels-ai-model-pill');
+    if (workspacePill) workspacePill.textContent = labelText;
 
     const settingsBadge = document.getElementById('ai-detected-badge');
     if (settingsBadge) {

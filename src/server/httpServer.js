@@ -15,6 +15,12 @@ const { createMeshManager } = require('./mesh');
 const { createAuditLedger } = require('./ledger');
 const { detectCompilers, executeCode } = require('./codeRunner');
 const { generateWithAutoDetect, verifyApiKey } = require('./aiRouter');
+const {
+    extractTextFromPdfBuffer,
+    createCourseDocStore,
+    buildGroundedSystemPrompt,
+    buildGroundedOfflineAnswer
+} = require('./courseRag');
 
 function constantTimeTokenMatch(expected, candidate) {
     if (typeof candidate !== 'string' || candidate.length !== expected.length) {
@@ -61,9 +67,11 @@ async function createAppServer(options = {}) {
         : getLocalNetworkInfo();
     let boundPort = startPort;
     let username = '';
+    let localRole = 'student';
 
     const localClients = new Set();
     const ledger = createAuditLedger();
+    const courseStore = createCourseDocStore();
 
     function appendAudit(type, actor, data) {
         const entry = ledger.append({ type, actor, data });
@@ -104,7 +112,30 @@ async function createAppServer(options = {}) {
 
     const mesh = createMeshManager({
         getLocalInfo,
+        onPeerConnected: (ws) => {
+            if (localRole === 'professor' && courseStore.listSummaries().length > 0) {
+                mesh.sendDirectSignedEvent(ws, username || 'Professor', 'course_docs_sync', {
+                    docs: courseStore.exportSnapshot(),
+                    senderRole: 'professor',
+                    instructor: username || 'Professor'
+                });
+            }
+        },
         onPeerMessage: ({ eventType, payload, sender, verified, senderFingerprint }) => {
+            if (eventType === 'course_docs_sync') {
+                if (payload?.senderRole === 'professor' && Array.isArray(payload.docs)) {
+                    const docs = courseStore.replaceAll(payload.docs);
+                    appendAudit('COURSE_DOCS_SYNCED', sender || 'professor', {
+                        count: docs.length,
+                        senderFingerprint
+                    });
+                    sendToLocalClients({
+                        type: 'COURSE_DOCS_UPDATED',
+                        payload: { docs, syncedFrom: payload.instructor || sender || 'Professor' }
+                    });
+                }
+                return;
+            }
             if (eventType === 'fl_update' || eventType === 'fl_global') {
                 appendAudit(`PEER_${eventType.toUpperCase()}`, sender || 'peer', {
                     senderFingerprint,
@@ -158,13 +189,19 @@ async function createAppServer(options = {}) {
         switch (data.type) {
             case 'START_LAN_SERVER':
                 username = typeof data.username === 'string' ? data.username.trim().slice(0, 64) : '';
+                localRole = 'professor';
                 discovery.startHosting(data.lanName);
                 sendStatus();
                 break;
 
             case 'JOIN_LAN':
                 username = typeof data.username === 'string' ? data.username.trim().slice(0, 64) : '';
+                localRole = data.role === 'professor' ? 'professor' : 'student';
                 mesh.connectToPeer(data.ip, data.port);
+                break;
+
+            case 'SET_ROLE':
+                localRole = data.role === 'professor' ? 'professor' : 'student';
                 break;
 
             case 'DISCONNECT':
@@ -272,6 +309,102 @@ async function createAppServer(options = {}) {
         }
     });
 
+    app.get('/api/course-docs', (req, res) => {
+        const providedToken = req.get('X-Pixels-Token');
+        if (!constantTimeTokenMatch(sessionToken, providedToken)) {
+            return res.status(403).json({ error: 'Unauthorized local API request.' });
+        }
+        res.json({ docs: courseStore.listSummaries() });
+    });
+
+    app.post('/api/course-docs', (req, res) => {
+        const providedToken = req.get('X-Pixels-Token');
+        if (!constantTimeTokenMatch(sessionToken, providedToken)) {
+            return res.status(403).json({ error: 'Unauthorized local API request.' });
+        }
+
+        const role = req.body?.role || req.get('X-Pixels-Role');
+        if (role !== 'professor') {
+            return res.status(403).json({ error: 'Only professors can upload course documents.' });
+        }
+        localRole = 'professor';
+
+        try {
+            let textContent = typeof req.body?.content === 'string' ? req.body.content : '';
+            if (!textContent.trim() && typeof req.body?.fileBase64 === 'string' && req.body.fileBase64.trim()) {
+                const rawBuf = Buffer.from(req.body.fileBase64, 'base64');
+                const mime = String(req.body?.mimeType || '').toLowerCase();
+                const titleLower = String(req.body?.title || '').toLowerCase();
+                if (mime === 'application/pdf' || titleLower.endsWith('.pdf')) {
+                    textContent = extractTextFromPdfBuffer(rawBuf);
+                } else {
+                    textContent = rawBuf.toString('utf8');
+                }
+            }
+
+            const uploadedBy = typeof req.body?.uploadedBy === 'string' && req.body.uploadedBy.trim()
+                ? req.body.uploadedBy.trim().slice(0, 64)
+                : (username || 'Professor');
+
+            const summary = courseStore.addDoc({
+                title: req.body?.title,
+                content: textContent,
+                uploadedBy
+            });
+
+            const docs = courseStore.listSummaries();
+            appendAudit('COURSE_DOC_ADDED', uploadedBy, {
+                docId: summary.id,
+                title: summary.title,
+                chunkCount: summary.chunkCount
+            });
+            sendToLocalClients({
+                type: 'COURSE_DOCS_UPDATED',
+                payload: { docs }
+            });
+            mesh.broadcastLocalEvent(uploadedBy, 'course_docs_sync', {
+                docs: courseStore.exportSnapshot(),
+                senderRole: 'professor',
+                instructor: uploadedBy
+            });
+
+            res.json({ ok: true, doc: summary, docs });
+        } catch (err) {
+            res.status(400).json({ error: err.message });
+        }
+    });
+
+    app.delete('/api/course-docs/:id', (req, res) => {
+        const providedToken = req.get('X-Pixels-Token');
+        if (!constantTimeTokenMatch(sessionToken, providedToken)) {
+            return res.status(403).json({ error: 'Unauthorized local API request.' });
+        }
+
+        const role = req.get('X-Pixels-Role') || req.body?.role;
+        if (role !== 'professor') {
+            return res.status(403).json({ error: 'Only professors can delete course documents.' });
+        }
+
+        const removed = courseStore.removeDoc(req.params.id);
+        if (!removed) {
+            return res.status(404).json({ error: 'Course document not found.' });
+        }
+
+        const docs = courseStore.listSummaries();
+        appendAudit('COURSE_DOC_REMOVED', username || 'Professor', { docId: req.params.id });
+        sendToLocalClients({
+            type: 'COURSE_DOCS_UPDATED',
+            payload: { docs }
+        });
+        mesh.broadcastLocalEvent(username || 'Professor', 'course_docs_sync', {
+            docs: courseStore.exportSnapshot(),
+            senderRole: 'professor',
+            instructor: username || 'Professor'
+        });
+
+        res.json({ ok: true, docs });
+    });
+
     app.post('/api/ai/detect', async (req, res) => {
         const providedToken = req.get('X-Pixels-Token');
         if (!constantTimeTokenMatch(sessionToken, providedToken)) {
@@ -291,18 +424,31 @@ async function createAppServer(options = {}) {
         }
 
         try {
+            const retrieved = courseStore.retrieve(req.body?.prompt || '', 4);
+            const groundedSystem = buildGroundedSystemPrompt(req.body?.system || '', retrieved);
+            const groundedOffline = retrieved.length > 0
+                ? buildGroundedOfflineAnswer(req.body?.prompt || '', retrieved)
+                : req.body?.offlineFallbackText;
+
             const result = await generateWithAutoDetect({
                 apiKey: req.body?.apiKey,
                 prompt: req.body?.prompt,
-                system: req.body?.system,
-                offlineFallbackText: req.body?.offlineFallbackText
+                system: groundedSystem,
+                offlineFallbackText: groundedOffline
             });
+            const citations = retrieved.map((r) => ({
+                docId: r.docId,
+                title: r.title,
+                snippet: r.snippet.slice(0, 180),
+                score: r.score
+            }));
             appendAudit('AI_QUERY', username || 'local', {
                 provider: result.provider,
                 modelLabel: result.modelLabel,
-                detectionMethod: result.detectionMethod
+                detectionMethod: result.detectionMethod,
+                groundedDocs: citations.length
             });
-            res.json(result);
+            res.json({ ...result, citations });
         } catch (err) {
             res.status(400).json({ error: err.message });
         }
@@ -386,6 +532,10 @@ async function createAppServer(options = {}) {
         localClients.add(ws);
         sendStatus(ws);
         sendDiscoveredLans(ws);
+        ws.send(JSON.stringify({
+            type: 'COURSE_DOCS_UPDATED',
+            payload: { docs: courseStore.listSummaries() }
+        }));
 
         ws.on('message', (raw) => {
             try {
@@ -439,6 +589,7 @@ async function createAppServer(options = {}) {
         mesh,
         discovery,
         ledger,
+        courseStore,
         close
     };
 }

@@ -26,7 +26,7 @@ function normalizeRemoteIp(remoteAddress) {
     return remoteAddress;
 }
 
-function createMeshManager({ getLocalInfo, onPeerMessage, onStatusChanged }) {
+function createMeshManager({ getLocalInfo, onPeerMessage, onStatusChanged, onPeerConnected }) {
     const peers = new Map(); // key (ip:port) -> { socket, ip, port, direction, status }
     const seenReliable = new Set();
     const seenEphemeral = new Set();
@@ -206,6 +206,9 @@ function createMeshManager({ getLocalInfo, onPeerMessage, onStatusChanged }) {
 
                     sendPex(ws);
                     notifyStatusChanged();
+                    if (typeof onPeerConnected === 'function') {
+                        onPeerConnected(ws, peerKey);
+                    }
                     return;
                 }
 
@@ -273,6 +276,9 @@ function createMeshManager({ getLocalInfo, onPeerMessage, onStatusChanged }) {
 
             sendPex(ws);
             notifyStatusChanged();
+            if (typeof onPeerConnected === 'function') {
+                onPeerConnected(ws, key);
+            }
         });
 
         ws.on('message', (raw) => {
@@ -294,6 +300,29 @@ function createMeshManager({ getLocalInfo, onPeerMessage, onStatusChanged }) {
         });
 
         return true;
+    }
+
+    function sendDirectSignedEvent(ws, username, eventType, payload) {
+        if (!ws || ws.readyState !== WebSocket.OPEN || typeof eventType !== 'string' || !eventType) {
+            return null;
+        }
+        const msgId = `${nodeId}-${Date.now()}-${++seq}`;
+        const signedBody = {
+            msgId,
+            sender: username,
+            eventType,
+            payload
+        };
+        const meshMsg = {
+            type: 'mesh-broadcast',
+            ...signedBody,
+            ttl: 1,
+            senderPubKey: identity.publicKeyB64,
+            senderFingerprint: identity.fingerprint,
+            signature: identity.signPayload(signedBody)
+        };
+        ws.send(JSON.stringify(meshMsg));
+        return msgId;
     }
 
     function broadcastLocalEvent(username, eventType, payload) {
@@ -371,6 +400,7 @@ function createMeshManager({ getLocalInfo, onPeerMessage, onStatusChanged }) {
         handleIncomingConnection,
         connectToPeer,
         broadcastLocalEvent,
+        sendDirectSignedEvent,
         disconnectAll,
         getStatus
     };

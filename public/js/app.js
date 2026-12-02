@@ -6,8 +6,19 @@ import {
     renderDiscoveredLans,
     updateNodeStatus
 } from './network.js';
-import { initChat, receiveChatMessage, renderActiveChannel } from './chat.js';
-import { initFeed, receiveFeedPost, renderFeedReset } from './feed.js';
+import {
+    initPixelsAiChat,
+    renderPixelsAiWorkspace,
+    receiveCourseDocsUpdated
+} from './pixelsAiChat.js';
+import {
+    initFeed,
+    receiveFeedPost,
+    receiveFeedReaction,
+    receiveFeedReply,
+    renderFeedReset,
+    renderFeedStream
+} from './feed.js';
 import { renderCodeLab, receiveCodeUpdate, initCodeLab } from './codeLab.js';
 import { createIcon } from './icons.js';
 import { clear } from './dom.js';
@@ -66,7 +77,7 @@ function enterAppShell() {
     document.getElementById('login-view')?.classList.remove('active');
     setTimeout(() => {
         document.getElementById('app-shell')?.classList.add('active');
-        renderActiveChannel();
+        renderPixelsAiWorkspace();
         renderFeedReset();
         clearCanvasLocal();
         renderCodeLab();
@@ -88,6 +99,7 @@ function joinDiscoveredLan(ip, port) {
     sendLocal({
         type: 'JOIN_LAN',
         username: state.username,
+        role: state.role,
         ip,
         port
     });
@@ -110,6 +122,8 @@ function navigate(sectionId, navElement) {
     document.querySelectorAll('.content-section').forEach((el) => el.classList.remove('active'));
     document.getElementById(`${sectionId}-view`)?.classList.add('active');
 
+    if (sectionId === 'chat') renderPixelsAiWorkspace();
+    if (sectionId === 'feed') renderFeedStream();
     if (sectionId === 'canvas') resizeCanvas();
     if (sectionId === 'code') renderCodeLab();
     if (sectionId === 'federated') setTimeout(drawLossChart, 60);
@@ -266,10 +280,14 @@ function handleBackendMessage(data) {
                 }
             }
             break;
+        case 'COURSE_DOCS_UPDATED':
+            receiveCourseDocsUpdated(data.payload);
+            break;
         case 'RECV_MSG': {
-            const { eventType, payload } = data;
-            if (eventType === 'chat') receiveChatMessage(payload, false);
-            else if (eventType === 'feed') receiveFeedPost(payload, false);
+            const { eventType, payload, verified } = data;
+            if (eventType === 'feed') receiveFeedPost(payload, false, Boolean(verified));
+            else if (eventType === 'feed_react') receiveFeedReaction(payload);
+            else if (eventType === 'feed_reply') receiveFeedReply(payload);
             else if (eventType === 'draw') remoteDraw(payload);
             else if (eventType === 'cursor') updateRemoteCursor(payload);
             else if (eventType === 'code_update') receiveCodeUpdate(payload);
@@ -356,6 +374,7 @@ function initLogin() {
         sendLocal({
             type: 'JOIN_LAN',
             username: state.username,
+            role: state.role,
             ip,
             port
         });
@@ -378,7 +397,7 @@ function bootstrap() {
     initLogin();
     initNavigation();
     initSettings();
-    initChat();
+    initPixelsAiChat();
     initFeed();
     initCodeLab();
     initCanvas();

@@ -75,14 +75,14 @@ int main() {
 `
 };
 
-export const CHANNELS = ['#general', '#fl-experiments', '#code-lab', '#audit-log'];
+export const FEED_CHANNELS = ['#all', '#general', '#announcements', '#fl-experiments', '#code-lab', '#study-group'];
 
-export function createChatChannels() {
-    const map = new Map();
-    for (const ch of CHANNELS) {
-        map.set(ch, []);
-    }
-    return map;
+export function createDefaultAiSessions() {
+    return [{
+        id: 'ai-session-1',
+        title: 'Course & Research Assistant',
+        messages: []
+    }];
 }
 
 export const state = {
@@ -103,12 +103,16 @@ export const state = {
     },
 
     activeView: 'chat',
-    activeChannel: '#general',
-    chatChannels: createChatChannels(),
-    unreadCounts: new Map(CHANNELS.map((c) => [c, 0])),
+    aiSessions: createDefaultAiSessions(),
+    activeAiSessionId: 'ai-session-1',
+    aiIncludeWorkspaceContext: true,
+    courseDocs: [],
 
+    activeFeedChannel: '#all',
     feedScope: 'broadcast',
     feedAttachment: null,
+    feedPosts: [],
+    feedUnreadCounts: new Map(FEED_CHANNELS.map((c) => [c, 0])),
 
     codeLanguage: 'python',
     codeDocs: {},
@@ -161,10 +165,12 @@ export const state = {
 };
 
 export function resetSessionState() {
-    state.activeChannel = '#general';
-    state.chatChannels = createChatChannels();
-    state.unreadCounts = new Map(CHANNELS.map((c) => [c, 0]));
+    state.aiSessions = createDefaultAiSessions();
+    state.activeAiSessionId = 'ai-session-1';
+    state.activeFeedChannel = '#all';
     state.feedAttachment = null;
+    state.feedPosts = [];
+    state.feedUnreadCounts = new Map(FEED_CHANNELS.map((c) => [c, 0]));
     state.codeLanguage = 'python';
     state.codeDocs = {};
     state.activeCodeOwner = '';

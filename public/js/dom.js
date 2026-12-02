@@ -74,3 +74,125 @@ export function renderFormattedText(container, text) {
         }
     });
 }
+
+function appendInlineMarkdown(parent, line) {
+    const tokenRe = /(\*\*[^*]+\*\*|`[^`]+`)/g;
+    let last = 0;
+    let match;
+    while ((match = tokenRe.exec(line)) !== null) {
+        if (match.index > last) {
+            parent.appendChild(document.createTextNode(line.slice(last, match.index)));
+        }
+        const tok = match[0];
+        if (tok.startsWith('**') && tok.endsWith('**')) {
+            const strong = document.createElement('strong');
+            strong.textContent = tok.slice(2, -2);
+            parent.appendChild(strong);
+        } else if (tok.startsWith('`') && tok.endsWith('`')) {
+            const code = document.createElement('code');
+            code.className = 'md-inline-code';
+            code.textContent = tok.slice(1, -1);
+            parent.appendChild(code);
+        }
+        last = match.index + tok.length;
+    }
+    if (last < line.length) {
+        parent.appendChild(document.createTextNode(line.slice(last)));
+    }
+}
+
+export function renderRichMarkdown(container, text) {
+    clear(container);
+    const source = String(text ?? '');
+    const segments = source.split(/```([^\n]*)\n([\s\S]*?)```/g);
+
+    for (let i = 0; i < segments.length; i += 3) {
+        const prose = segments[i] || '';
+        if (prose) {
+            const lines = prose.split('\n');
+            let activeList = null;
+
+            const flushList = () => {
+                if (activeList) {
+                    container.appendChild(activeList);
+                    activeList = null;
+                }
+            };
+
+            for (const rawLine of lines) {
+                const line = rawLine.trimEnd();
+                if (!line.trim()) {
+                    flushList();
+                    continue;
+                }
+                const headingMatch = line.match(/^(#{1,3})\s+(.+)$/);
+                if (headingMatch) {
+                    flushList();
+                    const h = document.createElement('div');
+                    h.className = `md-heading md-h${headingMatch[1].length}`;
+                    appendInlineMarkdown(h, headingMatch[2]);
+                    container.appendChild(h);
+                    continue;
+                }
+                const bulletMatch = line.match(/^(?:[-*•]|\d+\.)\s+(.+)$/);
+                if (bulletMatch) {
+                    if (!activeList) {
+                        activeList = document.createElement('ul');
+                        activeList.className = 'md-list';
+                    }
+                    const li = document.createElement('li');
+                    appendInlineMarkdown(li, bulletMatch[1]);
+                    activeList.appendChild(li);
+                    continue;
+                }
+                flushList();
+                const p = document.createElement('p');
+                p.className = 'md-paragraph';
+                appendInlineMarkdown(p, line);
+                container.appendChild(p);
+            }
+            flushList();
+        }
+
+        if (i + 2 < segments.length) {
+            const lang = (segments[i + 1] || 'code').trim() || 'code';
+            const body = segments[i + 2] || '';
+
+            const wrapper = document.createElement('div');
+            wrapper.className = 'md-code-block';
+
+            const header = document.createElement('div');
+            header.className = 'md-code-header';
+            const langSpan = document.createElement('span');
+            langSpan.textContent = lang;
+
+            const copyBtn = document.createElement('button');
+            copyBtn.type = 'button';
+            copyBtn.className = 'md-copy-btn';
+            copyBtn.textContent = 'Copy';
+            copyBtn.addEventListener('click', async () => {
+                try {
+                    await navigator.clipboard.writeText(body);
+                    copyBtn.textContent = 'Copied';
+                    setTimeout(() => {
+                        copyBtn.textContent = 'Copy';
+                    }, 1500);
+                } catch {
+                    copyBtn.textContent = 'Copy failed';
+                }
+            });
+
+            header.appendChild(langSpan);
+            header.appendChild(copyBtn);
+
+            const pre = document.createElement('pre');
+            const code = document.createElement('code');
+            code.textContent = body;
+            pre.appendChild(code);
+
+            wrapper.appendChild(header);
+            wrapper.appendChild(pre);
+            container.appendChild(wrapper);
+        }
+    }
+}
