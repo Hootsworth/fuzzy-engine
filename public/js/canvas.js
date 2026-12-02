@@ -109,6 +109,39 @@ function getNormalizedCoords(e) {
     };
 }
 
+export function updateBlackboardLockUI() {
+    const isProf = state.role === 'professor';
+    const locked = Boolean(state.classroomPolicy?.blackboardLocked);
+    const lockIndicator = document.getElementById('blackboard-lock-indicator');
+    const profLockBtn = document.getElementById('toggleBlackboardLockBtn');
+    const readonlyBanner = document.getElementById('blackboard-readonly-banner');
+    const toolbar = document.querySelector('#canvas-view .canvas-toolbar');
+
+    if (lockIndicator) {
+        lockIndicator.hidden = !locked;
+    }
+
+    if (profLockBtn) {
+        profLockBtn.hidden = !isProf;
+        profLockBtn.textContent = locked ? 'Unlock Drawing' : 'Lock Drawing';
+        profLockBtn.classList.toggle('is-locked', locked);
+    }
+
+    const studentViewOnly = !isProf && locked;
+    if (readonlyBanner) readonlyBanner.hidden = !studentViewOnly;
+    if (toolbar) toolbar.hidden = studentViewOnly;
+    if (canvasObj) {
+        canvasObj.hidden = false;
+        canvasObj.classList.toggle('view-only', studentViewOnly);
+    }
+
+    if (studentViewOnly) {
+        isDrawing = false;
+        document.body.classList.remove('drawing');
+    }
+    resizeCanvas();
+}
+
 export function initCanvas() {
     canvasObj = document.getElementById('syncCanvas');
     if (!canvasObj) return;
@@ -118,6 +151,7 @@ export function initCanvas() {
     window.addEventListener('resize', resizeCanvas);
 
     canvasObj.addEventListener('pointerdown', (e) => {
+        if (state.role !== 'professor' && state.classroomPolicy?.blackboardLocked) return;
         isDrawing = true;
         const { x, y } = getNormalizedCoords(e);
         lastNormX = x;
@@ -126,6 +160,7 @@ export function initCanvas() {
     });
 
     canvasObj.addEventListener('pointermove', (e) => {
+        if (state.role !== 'professor' && state.classroomPolicy?.blackboardLocked) return;
         const { x, y } = getNormalizedCoords(e);
         const now = Date.now();
         if (now - lastCursorSentAt >= 33) {
@@ -174,9 +209,12 @@ export function initCanvas() {
     });
 
     document.getElementById('clearCanvasBtn')?.addEventListener('click', () => {
+        if (state.role !== 'professor' && state.classroomPolicy?.blackboardLocked) return;
         clearCanvasLocal();
         sendMeshEvent('draw', { action: 'clear' });
     });
+
+    updateBlackboardLockUI();
 
     // Sweep stale remote cursors after 10s of inactivity
     setInterval(() => {

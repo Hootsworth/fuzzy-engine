@@ -21,6 +21,7 @@ const {
     buildGroundedSystemPrompt,
     buildGroundedOfflineAnswer
 } = require('./courseRag');
+const { createClassroomPolicyStore } = require('./classroomPolicy');
 
 function constantTimeTokenMatch(expected, candidate) {
     if (typeof candidate !== 'string' || candidate.length !== expected.length) {
@@ -60,6 +61,7 @@ async function createAppServer(options = {}) {
     const udpPort = options.udpPort !== undefined ? options.udpPort : UDP_PORT;
     const enableUdp = options.enableUdp !== undefined ? options.enableUdp : true;
     const host = options.host || '0.0.0.0';
+    const fetchImpl = options.fetchImpl || fetch;
 
     const sessionToken = crypto.randomBytes(24).toString('hex');
     const netInfo = options.localIp
@@ -72,6 +74,9 @@ async function createAppServer(options = {}) {
     const localClients = new Set();
     const ledger = createAuditLedger();
     const courseStore = createCourseDocStore();
+    const policyStore = createClassroomPolicyStore();
+    let remotePolicy = policyStore.getPublicPolicy();
+    const pendingAiProxies = new Map();
 
     function appendAudit(type, actor, data) {
         const entry = ledger.append({ type, actor, data });
@@ -100,6 +105,37 @@ async function createAppServer(options = {}) {
         }
     }
 
+    function getActivePublicPolicy(studentKey = '') {
+        return localRole === 'professor'
+            ? policyStore.getPublicPolicy(studentKey)
+            : remotePolicy;
+    }
+
+    function broadcastPolicyToLocal(targetWs = null) {
+        const msg = {
+            type: 'CLASSROOM_POLICY_UPDATED',
+            payload: getActivePublicPolicy(username)
+        };
+        if (targetWs) {
+            if (targetWs.readyState === WebSocket.OPEN) {
+                targetWs.send(JSON.stringify(msg));
+            }
+            return;
+        }
+        sendToLocalClients(msg);
+    }
+
+    function clearPendingProxies() {
+        for (const [, entry] of pendingAiProxies.entries()) {
+            clearTimeout(entry.timer);
+            entry.resolve({
+                ok: false,
+                error: 'Connection closed before instructor response arrived.'
+            });
+        }
+        pendingAiProxies.clear();
+    }
+
     const discovery = createDiscoveryService({
         getLocalInfo,
         onLansChanged: (lans) => {
@@ -113,11 +149,18 @@ async function createAppServer(options = {}) {
     const mesh = createMeshManager({
         getLocalInfo,
         onPeerConnected: (ws) => {
-            if (localRole === 'professor' && courseStore.listSummaries().length > 0) {
-                mesh.sendDirectSignedEvent(ws, username || 'Professor', 'course_docs_sync', {
-                    docs: courseStore.exportSnapshot(),
+            if (localRole === 'professor') {
+                if (courseStore.listSummaries().length > 0) {
+                    mesh.sendDirectSignedEvent(ws, username || 'Professor', 'course_docs_sync', {
+                        docs: courseStore.exportSnapshot(),
+                        senderRole: 'professor',
+                        instructor: username || 'Professor'
+                    });
+                }
+                mesh.sendDirectSignedEvent(ws, username || 'Professor', 'classroom_policy_sync', {
                     senderRole: 'professor',
-                    instructor: username || 'Professor'
+                    instructor: username || 'Professor',
+                    policy: policyStore.getPublicPolicy()
                 });
             }
         },
@@ -140,6 +183,113 @@ async function createAppServer(options = {}) {
                 }
                 return;
             }
+            if (eventType === 'classroom_policy_sync') {
+                if (payload?.senderRole === 'professor' && localRole !== 'professor' && payload.policy) {
+                    const prevStudentUsed = remotePolicy?.sharedAi?.studentUsed || 0;
+                    const synced = payload.policy;
+                    remotePolicy = {
+                        ...synced,
+                        sharedAi: {
+                            ...synced.sharedAi,
+                            studentUsed: synced.sharedAi?.classroomUsed === 0 ? 0 : prevStudentUsed,
+                            studentRemaining: Math.max(
+                                0,
+                                (synced.sharedAi?.perStudentSessionCap || 25) - (synced.sharedAi?.classroomUsed === 0 ? 0 : prevStudentUsed)
+                            )
+                        }
+                    };
+                    broadcastPolicyToLocal();
+                }
+                return;
+            }
+            if (eventType === 'ai_proxy_request') {
+                if (localRole === 'professor' && payload?.requestId && typeof payload?.prompt === 'string') {
+                    const studentId = senderFingerprint || payload.studentName || sender || 'student';
+                    const quota = policyStore.consumeQuota(studentId);
+                    if (!quota.allowed) {
+                        mesh.broadcastLocalEvent(username || 'Professor', 'ai_proxy_response', {
+                            requestId: payload.requestId,
+                            targetStudent: payload.studentName || sender || 'Student',
+                            ok: false,
+                            rateLimited: Boolean(quota.rateLimited),
+                            error: quota.reason,
+                            policy: policyStore.getPublicPolicy(studentId)
+                        });
+                        broadcastPolicyToLocal();
+                        return;
+                    }
+
+                    const retrieved = courseStore.retrieve(payload.prompt || '', 4);
+                    const groundedSystem = buildGroundedSystemPrompt(payload.system || '', retrieved);
+                    const groundedOffline = retrieved.length > 0
+                        ? buildGroundedOfflineAnswer(payload.prompt || '', retrieved)
+                        : payload.offlineFallbackText;
+
+                    Promise.resolve(
+                        generateWithAutoDetect({
+                            apiKey: policyStore.getSharedApiKey(),
+                            prompt: payload.prompt,
+                            system: groundedSystem,
+                            maxTokens: quota.maxOutputTokens,
+                            offlineFallbackText: groundedOffline,
+                            fetchImpl,
+                            allowEnvFallback: false
+                        })
+                    ).then((result) => {
+                        appendAudit('SHARED_AI_PROXY', payload.studentName || sender || 'student', {
+                            senderFingerprint,
+                            grounded: retrieved.length > 0,
+                            classroomRemaining: quota.remainingClassroom
+                        });
+                        broadcastPolicyToLocal();
+                        mesh.broadcastLocalEvent(username || 'Professor', 'ai_proxy_response', {
+                            requestId: payload.requestId,
+                            targetStudent: payload.studentName || sender || 'Student',
+                            ok: true,
+                            response: result.response,
+                            grounded: retrieved.length > 0,
+                            viaProfessorShare: true,
+                            warning: result.warning,
+                            quotaRemaining: {
+                                student: quota.remainingStudent,
+                                classroom: quota.remainingClassroom
+                            },
+                            policy: policyStore.getPublicPolicy(studentId)
+                        });
+                    }).catch((err) => {
+                        mesh.broadcastLocalEvent(username || 'Professor', 'ai_proxy_response', {
+                            requestId: payload.requestId,
+                            targetStudent: payload.studentName || sender || 'Student',
+                            ok: false,
+                            rateLimited: false,
+                            error: err.message || 'Instructor AI proxy failed.',
+                            policy: policyStore.getPublicPolicy(studentId)
+                        });
+                    });
+                }
+                return;
+            }
+            if (eventType === 'ai_proxy_response') {
+                if (payload?.requestId && pendingAiProxies.has(payload.requestId)) {
+                    const entry = pendingAiProxies.get(payload.requestId);
+                    pendingAiProxies.delete(payload.requestId);
+                    clearTimeout(entry.timer);
+                    if (payload.policy && localRole !== 'professor') {
+                        remotePolicy = payload.policy;
+                        broadcastPolicyToLocal();
+                    }
+                    entry.resolve(payload);
+                }
+                return;
+            }
+            if ((eventType === 'draw' || eventType === 'cursor')) {
+                const locked = localRole === 'professor'
+                    ? policyStore.isBlackboardLocked()
+                    : Boolean(remotePolicy.blackboardLocked);
+                if (locked && localRole === 'professor') {
+                    return;
+                }
+            }
             if (eventType === 'fl_update' || eventType === 'fl_global') {
                 appendAudit(`PEER_${eventType.toUpperCase()}`, sender || 'peer', {
                     senderFingerprint,
@@ -159,6 +309,15 @@ async function createAppServer(options = {}) {
             sendStatus();
         }
     });
+
+    function broadcastPolicyToMesh() {
+        if (localRole !== 'professor') return;
+        mesh.broadcastLocalEvent(username || 'Professor', 'classroom_policy_sync', {
+            senderRole: 'professor',
+            instructor: username || 'Professor',
+            policy: policyStore.getPublicPolicy()
+        });
+    }
 
     function sendStatus(targetWs = null) {
         const msg = {
@@ -200,6 +359,7 @@ async function createAppServer(options = {}) {
                     type: 'COURSE_DOCS_UPDATED',
                     payload: { hasDocs: courseStore.listSummaries().length > 0, docs: courseStore.listSummaries() }
                 });
+                broadcastPolicyToLocal();
                 break;
 
             case 'JOIN_LAN':
@@ -213,6 +373,7 @@ async function createAppServer(options = {}) {
                         docs: localRole === 'professor' ? courseStore.listSummaries() : []
                     }
                 });
+                broadcastPolicyToLocal();
                 break;
 
             case 'SET_ROLE':
@@ -224,15 +385,26 @@ async function createAppServer(options = {}) {
                         docs: localRole === 'professor' ? courseStore.listSummaries() : []
                     }
                 });
+                broadcastPolicyToLocal();
                 break;
 
             case 'DISCONNECT':
+                clearPendingProxies();
+                remotePolicy = createClassroomPolicyStore().getPublicPolicy();
                 discovery.stopHosting();
                 mesh.disconnectAll();
                 sendStatus();
+                broadcastPolicyToLocal();
                 break;
 
             case 'SEND_MSG':
+                if (
+                    localRole !== 'professor' &&
+                    remotePolicy.blackboardLocked &&
+                    (data.eventType === 'draw' || data.eventType === 'cursor')
+                ) {
+                    break;
+                }
                 mesh.broadcastLocalEvent(username, data.eventType, data.payload);
                 if (data.eventType === 'fl_update' || data.eventType === 'fl_global') {
                     appendAudit(`LOCAL_${data.eventType.toUpperCase()}`, username || 'local', {
@@ -438,6 +610,42 @@ async function createAppServer(options = {}) {
         res.json({ ok: true, docs });
     });
 
+    app.get('/api/classroom/policy', (req, res) => {
+        const providedToken = req.get('X-Pixels-Token');
+        if (!constantTimeTokenMatch(sessionToken, providedToken)) {
+            return res.status(403).json({ error: 'Unauthorized local API request.' });
+        }
+        res.json({
+            ok: true,
+            policy: getActivePublicPolicy(username)
+        });
+    });
+
+    app.post('/api/classroom/policy', (req, res) => {
+        const providedToken = req.get('X-Pixels-Token');
+        if (!constantTimeTokenMatch(sessionToken, providedToken)) {
+            return res.status(403).json({ error: 'Unauthorized local API request.' });
+        }
+
+        const role = req.body?.role || req.get('X-Pixels-Role') || localRole;
+        if (role !== 'professor') {
+            return res.status(403).json({ error: 'Only professors can change classroom policy.' });
+        }
+        localRole = 'professor';
+
+        const policy = policyStore.updatePolicy(req.body || {});
+        appendAudit('CLASSROOM_POLICY_UPDATED', username || 'Professor', {
+            blackboardLocked: policy.blackboardLocked,
+            sharedAiEnabled: policy.sharedAi.enabled,
+            perStudentPerMin: policy.sharedAi.perStudentPerMin,
+            perStudentSessionCap: policy.sharedAi.perStudentSessionCap,
+            classroomSessionCap: policy.sharedAi.classroomSessionCap
+        });
+        broadcastPolicyToLocal();
+        broadcastPolicyToMesh();
+        res.json({ ok: true, policy });
+    });
+
     app.post('/api/ai/detect', async (req, res) => {
         const providedToken = req.get('X-Pixels-Token');
         if (!constantTimeTokenMatch(sessionToken, providedToken)) {
@@ -445,7 +653,8 @@ async function createAppServer(options = {}) {
         }
         const info = await verifyApiKey({
             apiKey: req.body?.apiKey,
-            verify: Boolean(req.body?.verify)
+            verify: Boolean(req.body?.verify),
+            fetchImpl
         });
         res.json(info);
     });
@@ -462,15 +671,80 @@ async function createAppServer(options = {}) {
             const groundedOffline = retrieved.length > 0
                 ? buildGroundedOfflineAnswer(req.body?.prompt || '', retrieved)
                 : req.body?.offlineFallbackText;
-
-            const result = await generateWithAutoDetect({
-                apiKey: req.body?.apiKey,
-                prompt: req.body?.prompt,
-                system: groundedSystem,
-                offlineFallbackText: groundedOffline
-            });
             const grounded = retrieved.length > 0;
             const role = req.body?.role || localRole;
+            const hasOwnKey = typeof req.body?.apiKey === 'string' && req.body.apiKey.trim().length > 0;
+
+            // Route student requests through the professor's shared key when active and no own key is set
+            if (
+                role !== 'professor' &&
+                !hasOwnKey &&
+                remotePolicy.sharedAi?.enabled &&
+                remotePolicy.sharedAi?.hasKey &&
+                mesh.getStatus().peerCount > 0
+            ) {
+                const requestId = crypto.randomBytes(10).toString('hex');
+                const proxyResult = await new Promise((resolve) => {
+                    const timer = setTimeout(() => {
+                        pendingAiProxies.delete(requestId);
+                        resolve({
+                            ok: false,
+                            timedOut: true,
+                            error: 'Instructor shared AI request timed out.'
+                        });
+                    }, 26000);
+                    pendingAiProxies.set(requestId, { resolve, timer });
+                    mesh.broadcastLocalEvent(username || 'Student', 'ai_proxy_request', {
+                        requestId,
+                        studentName: username || 'Student',
+                        prompt: req.body?.prompt || '',
+                        system: req.body?.system || '',
+                        offlineFallbackText: req.body?.offlineFallbackText || ''
+                    });
+                });
+
+                if (proxyResult.ok) {
+                    return res.json({
+                        ok: true,
+                        response: proxyResult.response,
+                        grounded: Boolean(proxyResult.grounded || grounded),
+                        citations: [],
+                        viaProfessorShare: true,
+                        quotaRemaining: proxyResult.quotaRemaining,
+                        warning: proxyResult.warning
+                    });
+                }
+
+                if (proxyResult.rateLimited) {
+                    const localFallback = await generateWithAutoDetect({
+                        apiKey: '',
+                        prompt: req.body?.prompt,
+                        system: groundedSystem,
+                        offlineFallbackText: groundedOffline,
+                        fetchImpl,
+                        allowEnvFallback: false
+                    });
+                    return res.json({
+                        ...localFallback,
+                        grounded,
+                        citations: [],
+                        rateLimited: true,
+                        warning: proxyResult.error
+                    });
+                }
+            }
+
+            const effectiveKey = (!hasOwnKey && role === 'professor' && policyStore.getSharedApiKey())
+                ? policyStore.getSharedApiKey()
+                : req.body?.apiKey;
+
+            const result = await generateWithAutoDetect({
+                apiKey: effectiveKey,
+                prompt: req.body?.prompt,
+                system: groundedSystem,
+                offlineFallbackText: groundedOffline,
+                fetchImpl
+            });
             const citations = role === 'professor'
                 ? retrieved.map((r) => ({
                     docId: r.docId,
@@ -577,6 +851,7 @@ async function createAppServer(options = {}) {
                 docs: localRole === 'professor' ? docs : []
             }
         }));
+        broadcastPolicyToLocal(ws);
 
         ws.on('message', (raw) => {
             try {
@@ -603,6 +878,7 @@ async function createAppServer(options = {}) {
     }
 
     async function close() {
+        clearPendingProxies();
         discovery.stop();
         mesh.disconnectAll();
 
@@ -631,6 +907,7 @@ async function createAppServer(options = {}) {
         discovery,
         ledger,
         courseStore,
+        policyStore,
         close
     };
 }

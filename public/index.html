@@ -11,10 +11,10 @@
     <div class="cursor-outline"></div>
 
     <div id="login-view" class="app-view active">
-        <div class="login-shell">
-            <section class="login-hero">
+        <div class="login-minimal-shell">
+            <header class="login-minimal-header">
                 <div class="login-brand">
-                    <svg class="brand-mark-svg" viewBox="0 0 64 52" width="56" height="46" aria-hidden="true">
+                    <svg class="brand-mark-svg" viewBox="0 0 64 52" width="40" height="33" aria-hidden="true">
                         <path class="brand-shadow" d="M16 7 H52 A10 10 0 0 1 62 17 V31 A10 10 0 0 1 52 41 H25 L13 49 V41 H16 A10 10 0 0 1 6 31 V17 A10 10 0 0 1 16 7 Z"></path>
                         <path class="brand-body" d="M12 3 H48 A10 10 0 0 1 58 13 V27 A10 10 0 0 1 48 37 H21 L9 45 V37 H12 A10 10 0 0 1 2 27 V13 A10 10 0 0 1 12 3 Z"></path>
                         <circle cx="19" cy="20" r="4.2" class="brand-dot brand-dot-1"></circle>
@@ -23,78 +23,25 @@
                     </svg>
                     <h1>Pixels<span class="brand-dot-accent">.</span></h1>
                 </div>
-
-                <h2 class="login-hero-headline">Build, learn, and audit AI together — right on your local network.</h2>
-                <p class="login-hero-copy">Join your classroom or research lab over LAN with zero cloud accounts. Train privacy-preserving models, run Python 3 &amp; C++17 code live, and audit fairness in real time.</p>
-
-                <div class="login-feature-list">
-                    <div class="login-feature-card">
-                        <div class="login-feature-icon">
-                            <svg class="ui-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 17l6-6-6-6"></path><path d="M12 19h8"></path></svg>
-                        </div>
-                        <div>
-                            <strong>Live Python 3 &amp; C++17 Code Lab</strong>
-                            <span>Mirror instructor code live, inspect student buffers, and compile locally in seconds.</span>
-                        </div>
-                    </div>
-                    <div class="login-feature-card">
-                        <div class="login-feature-icon">
-                            <svg class="ui-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path></svg>
-                        </div>
-                        <div>
-                            <strong>Responsible FL &amp; Fairness Benchmarks</strong>
-                            <span>Measure (ε, δ)-DP privacy budgets, Byzantine defenses, and demographic parity gaps.</span>
-                        </div>
-                    </div>
-                    <div class="login-feature-card">
-                        <div class="login-feature-icon">
-                            <svg class="ui-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="2"></rect><rect x="9" y="9" width="6" height="6"></rect><path d="M9 1v3"></path><path d="M15 1v3"></path><path d="M9 20v3"></path><path d="M15 20v3"></path></svg>
-                        </div>
-                        <div>
-                            <strong>Zero-Config Auto-Detected AI</strong>
-                            <span>Paste any OpenAI, Gemini, or Meta API key — we auto-detect the model with built-in local backup.</span>
-                        </div>
-                    </div>
-                </div>
-
-                <div class="login-trust-strip">
-                    <svg class="ui-icon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect><path d="M7 11V7a5 5 0 0 1 10 0v4"></path></svg>
-                    Local-First · Zero Cloud Accounts · Ed25519 Signed Mesh
-                </div>
-            </section>
+                <p class="login-minimal-sub">Local classroom &amp; AI workspace</p>
+            </header>
 
             <section class="login-box hover-target" aria-label="Sign in to Pixels">
                 <div class="login-field-group">
-                    <label for="usernameInput" class="login-step-label">1. What should people call you?</label>
-                    <input id="usernameInput" type="text" class="neo-input text-input" placeholder="e.g. Maya, Prof. Patel, or Alex" required autocomplete="off" style="margin-bottom: 0;">
+                    <label for="usernameInput" class="visually-hidden">Your name</label>
+                    <input id="usernameInput" type="text" class="neo-input text-input" placeholder="Your name" required autocomplete="off" style="margin-bottom: 0;">
                 </div>
 
-                <div>
-                    <span class="login-step-label">2. Pick your role</span>
-                    <input type="hidden" id="roleInput" value="student">
-                    <div class="role-card-grid">
-                        <button type="button" class="role-card-btn active hover-target" data-role-choice="student" aria-pressed="true">
-                            <span class="role-card-title">
-                                <svg class="ui-icon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path><circle cx="12" cy="7" r="4"></circle></svg>
-                                Student
-                            </span>
-                            <small>Join rooms, train local FL nodes, write code</small>
-                        </button>
-                        <button type="button" class="role-card-btn hover-target" data-role-choice="professor" aria-pressed="false">
-                            <span class="role-card-title">
-                                <svg class="ui-icon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="7"></circle><polyline points="8.21 13.89 7 23 12 20 17 23 15.79 13.88"></polyline></svg>
-                                Instructor / Host
-                            </span>
-                            <small>Host LAN rooms, aggregate FL, inspect code</small>
-                        </button>
-                    </div>
+                <input type="hidden" id="roleInput" value="student">
+                <div class="role-segment-grid" role="group" aria-label="Role selection">
+                    <button type="button" class="role-segment-btn active hover-target" data-role-choice="student" aria-pressed="true">Student</button>
+                    <button type="button" class="role-segment-btn hover-target" data-role-choice="professor" aria-pressed="false">Instructor</button>
                 </div>
 
-                <span class="login-step-label">3. Join or start a session</span>
                 <div class="login-tabs" role="tablist">
-                    <button type="button" class="login-tab active hover-target" data-login-tab="join-tab">Nearby Rooms</button>
-                    <button type="button" class="login-tab hover-target" data-login-tab="host-tab">Start a Room</button>
-                    <button type="button" class="login-tab hover-target" data-login-tab="direct-tab">Join by IP</button>
+                    <button type="button" class="login-tab active hover-target" data-login-tab="join-tab">Nearby</button>
+                    <button type="button" class="login-tab hover-target" data-login-tab="host-tab">Host</button>
+                    <button type="button" class="login-tab hover-target" data-login-tab="direct-tab">Direct IP</button>
                 </div>
 
                 <div id="login-error" class="inline-alert" role="alert" hidden></div>
@@ -103,41 +50,32 @@
                     <div class="lan-list" id="discovered-lans-list">
                         <div class="scan-loader">
                             <div class="scan-spinner"></div>
-                            <span class="scan-label">Looking for active rooms on your Wi-Fi...</span>
+                            <span class="scan-label">Scanning local network...</span>
                         </div>
                     </div>
                 </div>
 
                 <div id="host-tab" class="login-tab-content">
                     <form id="hostLanForm">
-                        <input id="lanHostInput" type="text" class="neo-input text-input" placeholder="Room Name (e.g. CARA-Lab-101)" autocomplete="off">
-                        <button type="submit" class="btn btn-block">
-                            <svg class="ui-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"></path></svg>
-                            Start Room on LAN
-                        </button>
+                        <input id="lanHostInput" type="text" class="neo-input text-input" placeholder="Room name (e.g. CARA-101)" autocomplete="off">
+                        <button type="submit" class="btn btn-block">Start Room</button>
                     </form>
                 </div>
 
                 <div id="direct-tab" class="login-tab-content">
                     <form id="directJoinForm">
-                        <div class="key-input-row" style="margin-bottom: 1rem;">
-                            <input id="directIpInput" type="text" class="neo-input text-input" placeholder="Host IP (e.g. 127.0.0.1)" autocomplete="off" style="flex: 2; margin-bottom: 0;">
+                        <div class="key-input-row" style="margin-bottom: 0.85rem;">
+                            <input id="directIpInput" type="text" class="neo-input text-input" placeholder="Host IP (127.0.0.1)" autocomplete="off" style="flex: 2; margin-bottom: 0;">
                             <input id="directPortInput" type="number" class="neo-input text-input" placeholder="Port" min="1" max="65535" autocomplete="off" style="flex: 1; margin-bottom: 0;">
                         </div>
-                        <button type="submit" class="btn btn-block">
-                            <svg class="ui-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17L17 7"></path><path d="M7 7h10v10"></path></svg>
-                            Connect to Node
-                        </button>
+                        <button type="submit" class="btn btn-block">Connect</button>
                     </form>
                 </div>
 
                 <details class="login-ai-details">
-                    <summary>
-                        <svg class="ui-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 2l-2 2m-7.61 7.61a5.5 5.5 0 1 1-7.778 7.778 5.5 5.5 0 0 1 7.777-7.777zm0 0L15.5 7.5m0 0l3 3L22 7l-3-3m-3.5 3.5L19 4"></path></svg>
-                        Add AI API key (optional — auto-detected)
-                    </summary>
+                    <summary>API key (optional)</summary>
                     <div class="login-ai-body">
-                        <input id="loginApiKeyInput" type="password" class="neo-input text-input compact-input" placeholder="Paste any OpenAI, Gemini, or Meta API key" autocomplete="off">
+                        <input id="loginApiKeyInput" type="password" class="neo-input text-input compact-input" placeholder="Paste OpenAI, Gemini, or Meta key" autocomplete="off">
                         <div class="ai-detected-chip" id="login-ai-badge">No API key set. Automatic local/offline backup active.</div>
                     </div>
                 </details>
@@ -182,7 +120,8 @@
                 </button>
                 <button type="button" class="nav-item hover-target" data-nav="canvas">
                     <svg class="ui-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9"></path><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"></path></svg>
-                    Sync-Board
+                    <span>Black Board</span>
+                    <span id="blackboard-lock-indicator" class="nav-lock-badge" hidden>View-Only</span>
                 </button>
             </div>
             <div class="user-status">
@@ -220,26 +159,9 @@
                                 <svg class="ui-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"></path><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"></path></svg>
                                 <span id="course-docs-student-label">Course Materials: None</span>
                             </div>
-
-                            <details id="course-docs-prof-drawer" class="course-prof-drawer" hidden>
-                                <summary>
-                                    <span class="inline-icon-row">
-                                        <svg class="ui-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"></path><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"></path></svg>
-                                        Course Materials
-                                    </span>
-                                    <span id="course-prof-count" class="course-prof-count">0</span>
-                                </summary>
-                                <div class="course-prof-body">
-                                    <input id="courseDocFileInput" type="file" class="fl-select" accept=".txt,.md,.pdf,.csv,.json,.py,.cpp">
-                                    <form id="courseNoteForm" class="course-note-form">
-                                        <input id="courseDocTitleInput" type="text" class="fl-select text-input" placeholder="Title (e.g. Week 4 Notes)" autocomplete="off">
-                                        <textarea id="courseDocContentInput" class="course-note-textarea text-input" placeholder="Paste syllabus, deadlines, or lecture notes..."></textarea>
-                                        <button type="submit" class="btn btn-outline fl-btn-sm btn-block hover-target">Add Course Doc</button>
-                                    </form>
-                                    <div id="course-doc-status" hidden></div>
-                                    <div id="course-docs-list" class="course-docs-list"></div>
-                                </div>
-                            </details>
+                            <button type="button" id="openCourseDocsSettingsBtn" class="btn btn-outline btn-xs btn-block hover-target" hidden>
+                                Manage Course Docs
+                            </button>
                         </div>
                     </aside>
 
@@ -297,12 +219,6 @@
                             </div>
                             <input id="feedRecipient" class="feed-input text-input" type="text" placeholder="Recipient handle" style="margin-bottom: 0; display: none; padding: 0.65rem 0.85rem; font-size: 0.88rem;" autocomplete="off">
                         </div>
-
-                        <div class="stat-tile" style="margin-top: auto;">
-                            <span>Live room</span>
-                            <strong id="feed-room-label">local</strong>
-                            <small>Signed posts, likes &amp; replies sync across LAN.</small>
-                        </div>
                     </aside>
 
                     <section class="feed-panel hover-target feed-stream-panel">
@@ -353,8 +269,8 @@
             </section>
 
             <section id="code-view" class="content-section">
-                <div class="lab-layout">
-                    <aside class="lab-panel lab-sidebar hover-target">
+                <div class="lab-layout" id="code-lab-layout">
+                    <aside class="lab-panel lab-sidebar hover-target" id="code-sidebar">
                         <div>
                             <div class="lab-kicker">Classroom Mesh</div>
                             <h3 style="font-size: 1.35rem; line-height: 1.05;">Live Editors</h3>
@@ -683,47 +599,207 @@
                     <button type="button" class="tool-btn hover-target" data-draw-color="#f472b6" style="background: #f472b6;" aria-label="Rose brush"></button>
                     <div class="toolbar-divider"></div>
                     <button type="button" id="clearCanvasBtn" class="action-btn hover-target">Clear Board</button>
+                    <button type="button" id="toggleBlackboardLockBtn" class="action-btn blackboard-lock-btn hover-target" hidden>Lock Drawing</button>
                 </div>
                 <canvas id="syncCanvas"></canvas>
+                <div id="blackboard-readonly-banner" class="blackboard-readonly-banner" hidden>
+                    <svg class="ui-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect><path d="M7 11V7a5 5 0 0 1 10 0v4"></path></svg>
+                    <span>View-Only Mode — Instructor disabled student drawing</span>
+                </div>
+            </section>
+
+            <section id="settings-view" class="content-section">
+                <div class="settings-layout">
+                    <aside class="settings-nav-panel">
+                        <div>
+                            <div class="lab-kicker">Preferences &amp; Admin</div>
+                            <h2 style="font-size: 1.35rem; line-height: 1.1; margin-top: 0.25rem;">Settings</h2>
+                        </div>
+                        <div class="settings-nav-list">
+                            <button type="button" class="settings-nav-item active" data-settings-tab="general">General &amp; Workspace</button>
+                            <button type="button" class="settings-nav-item" data-settings-tab="ai">AI &amp; Shared Key</button>
+                            <button type="button" class="settings-nav-item" id="settings-nav-classroom" data-settings-tab="classroom" hidden>Classroom Controls</button>
+                            <button type="button" class="settings-nav-item" id="settings-nav-course-docs" data-settings-tab="course-docs" hidden>
+                                <span>Course Documents</span>
+                                <span id="course-prof-count" class="course-prof-count">0</span>
+                            </button>
+                            <button type="button" class="settings-nav-item" data-settings-tab="session">Session &amp; Data</button>
+                        </div>
+                        <div style="margin-top: auto;">
+                            <button type="button" id="settingsBackBtn" class="btn btn-outline btn-sm btn-block hover-target">Back to Workspace</button>
+                        </div>
+                    </aside>
+
+                    <div class="settings-content-panel">
+                        <div class="settings-pane active" data-settings-pane="general">
+                            <div class="settings-section-card">
+                                <h3>Profile &amp; Interface</h3>
+                                <div class="settings-kv-row">
+                                    <span>Signed in as</span>
+                                    <strong id="settings-profile-summary">--</strong>
+                                </div>
+                                <div class="settings-row">
+                                    <label>Cursor Style</label>
+                                    <div class="settings-toggle-group">
+                                        <button type="button" class="settings-btn-chip" id="cursor-btn-circle" data-cursor-mode="circle">Dynamic Circle</button>
+                                        <button type="button" class="settings-btn-chip active" id="cursor-btn-basic" data-cursor-mode="basic">Basic System Cursor</button>
+                                    </div>
+                                </div>
+                                <div class="settings-row">
+                                    <label>Interface Density</label>
+                                    <div class="settings-toggle-group">
+                                        <button type="button" class="settings-btn-chip active" data-ui-density="comfortable">Comfortable</button>
+                                        <button type="button" class="settings-btn-chip" data-ui-density="compact">Compact</button>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="settings-section-card">
+                                <h3>Code Lab Preferences</h3>
+                                <div class="settings-limit-grid">
+                                    <div class="settings-row">
+                                        <label for="settingsCodeFontSize">Editor Font Size (px)</label>
+                                        <select id="settingsCodeFontSize" class="fl-select">
+                                            <option value="13">13 px</option>
+                                            <option value="14">14 px</option>
+                                            <option value="15">15 px</option>
+                                            <option value="16">16 px</option>
+                                        </select>
+                                    </div>
+                                    <div class="settings-row">
+                                        <label for="settingsCodeTabSize">Tab Width (spaces)</label>
+                                        <select id="settingsCodeTabSize" class="fl-select">
+                                            <option value="2">2 spaces</option>
+                                            <option value="4">4 spaces</option>
+                                        </select>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="settings-pane" data-settings-pane="ai">
+                            <div class="settings-section-card">
+                                <h3>Personal AI API Key</h3>
+                                <p class="settings-hint">Provider and model are detected automatically with built-in local backup.</p>
+                                <div class="key-input-row">
+                                    <input id="aiApiKeyInput" type="password" class="neo-input text-input compact-input" placeholder="Paste OpenAI, Gemini, or Meta API key" autocomplete="off">
+                                    <button type="button" id="toggleApiKeyVisibilityBtn" class="btn btn-outline fl-btn-sm hover-target">Show</button>
+                                    <button type="button" id="clearApiKeyBtn" class="btn btn-outline fl-btn-sm hover-target">Clear</button>
+                                </div>
+                                <div class="ai-detected-chip" id="ai-detected-badge">Provider and model are detected automatically with backup fallback.</div>
+                                <div class="settings-actions-row">
+                                    <button type="button" id="testAiKeyBtn" class="btn btn-outline btn-sm hover-target">Verify Key</button>
+                                    <button type="button" id="saveSettingsBtn" class="btn btn-sm hover-target">Save Preferences</button>
+                                </div>
+                                <div id="ai-test-status" class="ai-test-status-row"></div>
+                            </div>
+
+                            <div class="settings-section-card" id="prof-ai-share-card" hidden>
+                                <div class="settings-card-top">
+                                    <div>
+                                        <h3>Classroom Shared API Key (Professor Proxy)</h3>
+                                        <p class="settings-hint">Let students query Pixels AI through your host node using rate limits. Your raw API key never leaves your server.</p>
+                                    </div>
+                                    <span class="status-chip" id="prof-ai-share-badge">Disabled</span>
+                                </div>
+
+                                <label class="settings-toggle-row">
+                                    <input type="checkbox" id="shareAiEnabledToggle">
+                                    <span>Share my API key with connected students on this room</span>
+                                </label>
+
+                                <div class="settings-limit-grid">
+                                    <div class="settings-row">
+                                        <label for="shareAiPerMinInput">Requests / student / min</label>
+                                        <input id="shareAiPerMinInput" type="number" class="fl-select" min="1" max="60" value="5">
+                                    </div>
+                                    <div class="settings-row">
+                                        <label for="shareAiPerSessionInput">Requests / student / session</label>
+                                        <input id="shareAiPerSessionInput" type="number" class="fl-select" min="1" max="500" value="25">
+                                    </div>
+                                    <div class="settings-row">
+                                        <label for="shareAiClassCapInput">Total classroom cap</label>
+                                        <input id="shareAiClassCapInput" type="number" class="fl-select" min="1" max="5000" value="150">
+                                    </div>
+                                    <div class="settings-row">
+                                        <label for="shareAiMaxTokensInput">Max output tokens / reply</label>
+                                        <input id="shareAiMaxTokensInput" type="number" class="fl-select" min="64" max="2048" value="350">
+                                    </div>
+                                </div>
+
+                                <div id="prof-ai-usage-summary" class="ai-detected-chip">Shared usage: 0 / 150 requests across 0 students.</div>
+
+                                <div class="settings-actions-row">
+                                    <button type="button" id="saveAiSharePolicyBtn" class="btn btn-sm hover-target">Save &amp; Sync Limits</button>
+                                    <button type="button" id="resetAiUsageBtn" class="btn btn-outline btn-sm hover-target">Reset Counters</button>
+                                </div>
+                                <div id="prof-ai-share-status" class="course-doc-notice" hidden></div>
+                            </div>
+
+                            <div class="settings-section-card" id="student-ai-share-card" hidden>
+                                <h3>Instructor Shared AI Access</h3>
+                                <div id="student-ai-share-status" class="ai-detected-chip">Instructor shared AI is inactive.</div>
+                            </div>
+                        </div>
+
+                        <div class="settings-pane" id="settings-pane-classroom" data-settings-pane="classroom">
+                            <div class="settings-section-card">
+                                <div class="settings-card-top">
+                                    <div>
+                                        <h3>Black Board Student Drawing</h3>
+                                        <p class="settings-hint">Keep the Black Board live and visible for students in view-only mode while preventing them from drawing or clearing strokes.</p>
+                                    </div>
+                                    <span class="status-chip" id="settings-bb-lock-badge">Students Can Draw</span>
+                                </div>
+                                <label class="settings-toggle-row">
+                                    <input type="checkbox" id="settingsBlackboardLockToggle">
+                                    <span>View-only mode for students (prevent student drawing)</span>
+                                </label>
+                            </div>
+
+                            <div class="settings-section-card">
+                                <h3>Code Lab Teacher Annotations</h3>
+                                <p class="settings-hint">Inspect any student in Code Lab and toggle "Draw on Code" to write freehand notes over their buffer without altering their code.</p>
+                                <div class="settings-actions-row">
+                                    <button type="button" id="clearAllCodeInkBtn" class="btn btn-outline btn-sm hover-target">Clear All Student Ink Notes</button>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="settings-pane" id="settings-pane-course-docs" data-settings-pane="course-docs">
+                            <div class="settings-section-card">
+                                <h3>Course Documents</h3>
+                                <p class="settings-hint">Upload syllabi, rubrics, PDFs, or lecture notes. Indexed materials ground Pixels AI answers across the classroom while keeping file names hidden from students.</p>
+                                <div class="course-prof-body" style="margin-top: 0.25rem;">
+                                    <input id="courseDocFileInput" type="file" class="fl-select" accept=".txt,.md,.pdf,.csv,.json,.py,.cpp">
+                                    <form id="courseNoteForm" class="course-note-form">
+                                        <input id="courseDocTitleInput" type="text" class="fl-select text-input" placeholder="Title (e.g. Week 4 Notes)" autocomplete="off">
+                                        <textarea id="courseDocContentInput" class="course-note-textarea text-input" placeholder="Paste syllabus, deadlines, or lecture notes..." style="min-height: 110px;"></textarea>
+                                        <div class="settings-actions-row">
+                                            <button type="submit" class="btn btn-sm hover-target">Add Course Doc</button>
+                                        </div>
+                                    </form>
+                                    <div id="course-doc-status" hidden></div>
+                                    <div id="course-docs-list" class="course-docs-list" style="max-height: 260px;"></div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="settings-pane" data-settings-pane="session">
+                            <div class="settings-section-card">
+                                <h3>Node &amp; Session Details</h3>
+                                <div id="settings-node-summary" class="ai-detected-chip">Status: --</div>
+                                <div class="settings-actions-row">
+                                    <button type="button" id="settingsExportAllChatsBtn" class="btn btn-outline btn-sm hover-target">Export All AI Chats (.md)</button>
+                                    <button type="button" id="settingsClearAllChatsBtn" class="btn btn-outline btn-sm hover-target">Clear All AI Chats</button>
+                                    <button type="button" id="settingsDisconnectBtn" class="btn btn-outline btn-sm hover-target">Disconnect from Room</button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
             </section>
         </main>
-    </div>
-
-    <!-- SETTINGS MODAL -->
-    <div id="settings-modal" class="modal-overlay" role="dialog" aria-modal="true" aria-labelledby="settingsModalTitle">
-        <div class="settings-card hover-target">
-            <div style="display: flex; align-items: center; justify-content: space-between;">
-                <h2 id="settingsModalTitle" style="font-size: 1.8rem; line-height: 1; display: inline-flex; align-items: center; gap: 0.55rem;">
-                    <svg class="ui-icon" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"></circle><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.78 1 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path></svg>
-                    App Settings
-                </h2>
-                <button type="button" id="closeSettingsBtn" class="action-btn hover-target" aria-label="Close settings">
-                    <svg class="ui-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
-                </button>
-            </div>
-
-            <div class="settings-row">
-                <label>Cursor Style</label>
-                <div class="settings-toggle-group">
-                    <button type="button" class="settings-btn-chip" id="cursor-btn-circle" data-cursor-mode="circle">Dynamic Circle</button>
-                    <button type="button" class="settings-btn-chip active" id="cursor-btn-basic" data-cursor-mode="basic">Basic System Cursor</button>
-                </div>
-            </div>
-
-            <div class="settings-row">
-                <label for="aiApiKeyInput">AI API Key (Auto-Detected)</label>
-                <div class="key-input-row">
-                    <input id="aiApiKeyInput" type="password" class="neo-input text-input compact-input" placeholder="Paste OpenAI, Gemini, or Meta API key" autocomplete="off">
-                    <button type="button" id="toggleApiKeyVisibilityBtn" class="btn btn-outline fl-btn-sm hover-target">Show</button>
-                    <button type="button" id="clearApiKeyBtn" class="btn btn-outline fl-btn-sm hover-target">Clear</button>
-                </div>
-                <div class="ai-detected-chip" id="ai-detected-badge">Provider and model are detected automatically with backup fallback.</div>
-                <button type="button" id="testAiKeyBtn" class="btn btn-outline btn-sm hover-target">Verify Key</button>
-                <div id="ai-test-status" class="ai-test-status-row"></div>
-            </div>
-
-            <button type="button" id="saveSettingsBtn" class="btn btn-block hover-target" style="margin-top: 0.25rem;">Save &amp; Close</button>
-        </div>
     </div>
 
     <!-- AI ASSISTANT DRAWER -->

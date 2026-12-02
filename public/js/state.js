@@ -150,6 +150,9 @@ export const state = {
     remoteCursors: new Map(),
 
     cursorMode: localStorage.getItem('pixels_cursor_mode') || 'basic',
+    codeFontSize: Number.parseInt(localStorage.getItem('pixels_code_font_size') || '14', 10) || 14,
+    codeTabSize: Number.parseInt(localStorage.getItem('pixels_code_tab_size') || '2', 10) || 2,
+    uiDensity: localStorage.getItem('pixels_ui_density') === 'compact' ? 'compact' : 'comfortable',
     aiApiKey: localStorage.getItem('pixels_ai_api_key') || '',
     aiDetected: {
         provider: null,
@@ -157,6 +160,28 @@ export const state = {
         modelId: null,
         detectionMethod: 'offline-fallback'
     },
+
+    classroomPolicy: {
+        blackboardLocked: false,
+        sharedAi: {
+            enabled: false,
+            hasKey: false,
+            perStudentPerMin: 5,
+            perStudentSessionCap: 25,
+            classroomSessionCap: 150,
+            maxOutputTokens: 350,
+            classroomUsed: 0,
+            classroomRemaining: 150,
+            activeStudents: 0,
+            studentUsed: 0,
+            studentRemaining: 25
+        }
+    },
+
+    codeAnnotations: {},
+    codeAnnotateMode: false,
+    codeInkColor: '#00d992',
+    studentInkHidden: false,
 
     lastExperimentReport: null,
     auditLedger: {
@@ -181,6 +206,25 @@ export function resetSessionState() {
     state.studentCodeBuffers = { ...DEFAULT_STUDENT_CODES };
     state.hostCodeBuffer = DEFAULT_HOST_CODES.python;
     state.studentCodeBuffer = DEFAULT_STUDENT_CODES.python;
+    state.codeAnnotations = {};
+    state.codeAnnotateMode = false;
+    state.studentInkHidden = false;
+    state.classroomPolicy = {
+        blackboardLocked: false,
+        sharedAi: {
+            enabled: false,
+            hasKey: false,
+            perStudentPerMin: 5,
+            perStudentSessionCap: 25,
+            classroomSessionCap: 150,
+            maxOutputTokens: 350,
+            classroomUsed: 0,
+            classroomRemaining: 150,
+            activeStudents: 0,
+            studentUsed: 0,
+            studentRemaining: 25
+        }
+    };
     state.flClientUpdates = {};
     state.strokes = [];
     for (const entry of state.remoteCursors.values()) {

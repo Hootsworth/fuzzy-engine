@@ -141,10 +141,9 @@ export function updateNodeStatus(status) {
         detailsEl.textContent = `Nodes: ${status.peerCount} | IP: ${status.localIp}:${status.localPort}${keyTag}`;
     }
 
-    const feedRoomLabel = document.getElementById('feed-room-label');
-    if (feedRoomLabel) {
-        feedRoomLabel.textContent = status.status === 'hosting'
-            ? status.lanName
-            : (status.status === 'connected' ? 'mesh' : 'local');
+    const settingsNodeSummary = document.getElementById('settings-node-summary');
+    if (settingsNodeSummary) {
+        const fp = status.fingerprint ? status.fingerprint.slice(0, 12) : 'none';
+        settingsNodeSummary.textContent = `${netLabel} | Peers: ${status.peerCount} | IP: ${status.localIp}:${status.localPort} | Key: ${fp}`;
     }
 }

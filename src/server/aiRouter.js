@@ -119,12 +119,21 @@ function extractOpenAiContent(data) {
     return '';
 }
 
-async function callOpenAiCompatible(cfg, apiKey, { prompt, system }, fetchImpl) {
+async function callOpenAiCompatible(cfg, apiKey, { prompt, system, maxTokens }, fetchImpl) {
     const messages = [];
     if (typeof system === 'string' && system.trim()) {
         messages.push({ role: 'system', content: system.trim() });
     }
     messages.push({ role: 'user', content: prompt });
+
+    const reqBody = {
+        model: cfg.modelId,
+        messages,
+        temperature: 0.4
+    };
+    if (Number.isInteger(maxTokens) && maxTokens > 0) {
+        reqBody.max_tokens = maxTokens;
+    }
 
     const res = await fetchImpl(cfg.endpoint, {
         method: 'POST',
@@ -132,11 +141,7 @@ async function callOpenAiCompatible(cfg, apiKey, { prompt, system }, fetchImpl) 
             'Content-Type': 'application/json',
             Authorization: `Bearer ${apiKey}`
         },
-        body: JSON.stringify({
-            model: cfg.modelId,
-            messages,
-            temperature: 0.4
-        }),
+        body: JSON.stringify(reqBody),
         signal: AbortSignal.timeout(25000)
     });
 
@@ -151,7 +156,7 @@ async function callOpenAiCompatible(cfg, apiKey, { prompt, system }, fetchImpl) 
     return text;
 }
 
-async function callGemini(cfg, apiKey, { prompt, system }, fetchImpl) {
+async function callGemini(cfg, apiKey, { prompt, system, maxTokens }, fetchImpl) {
     const body = {
         contents: [
             {
@@ -164,6 +169,9 @@ async function callGemini(cfg, apiKey, { prompt, system }, fetchImpl) {
         body.systemInstruction = {
             parts: [{ text: system.trim() }]
         };
+    }
+    if (Number.isInteger(maxTokens) && maxTokens > 0) {
+        body.generationConfig = { maxOutputTokens: maxTokens };
     }
 
     const res = await fetchImpl(cfg.endpoint, {
@@ -250,6 +258,7 @@ async function generateWithAutoDetect({
     apiKey,
     prompt,
     system = '',
+    maxTokens,
     offlineFallbackText = '',
     fetchImpl = fetch,
     ollamaHost = 'http://localhost:11434',
@@ -269,7 +278,7 @@ async function generateWithAutoDetect({
             const providerId = detection.fallbackOrder[i];
             const cfg = PROVIDERS[providerId];
             try {
-                const response = await callProvider(providerId, key, { prompt: cleanPrompt, system }, fetchImpl);
+                const response = await callProvider(providerId, key, { prompt: cleanPrompt, system, maxTokens }, fetchImpl);
                 const detectionMethod = detection.detected && i === 0 ? 'prefix' : 'probe-backup';
                 return {
                     ok: true,

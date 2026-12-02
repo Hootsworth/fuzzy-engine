@@ -9,7 +9,9 @@ import {
 import {
     initPixelsAiChat,
     renderPixelsAiWorkspace,
-    receiveCourseDocsUpdated
+    receiveCourseDocsUpdated,
+    exportAllAiChatsMarkdown,
+    clearAllAiChats
 } from './pixelsAiChat.js';
 import {
     initFeed,
@@ -19,7 +21,14 @@ import {
     renderFeedReset,
     renderFeedStream
 } from './feed.js';
-import { renderCodeLab, receiveCodeUpdate, initCodeLab } from './codeLab.js';
+import {
+    renderCodeLab,
+    receiveCodeUpdate,
+    receiveCodeAnnotation,
+    clearAllCodeAnnotations,
+    applyCodeEditorPreferences,
+    initCodeLab
+} from './codeLab.js';
 import { createIcon } from './icons.js';
 import { clear } from './dom.js';
 import {
@@ -29,7 +38,14 @@ import {
     drawLossChart,
     updateFlUI
 } from './federated.js';
-import { initCanvas, resizeCanvas, clearCanvasLocal, remoteDraw, updateRemoteCursor } from './canvas.js';
+import {
+    initCanvas,
+    resizeCanvas,
+    clearCanvasLocal,
+    remoteDraw,
+    updateRemoteCursor,
+    updateBlackboardLockUI
+} from './canvas.js';
 import { initAiAssistant, syncAiDetectionBadge } from './aiAssistant.js';
 import { initResearchLab, drawResearchChart, refreshAuditLedger, renderAuditLedger } from './researchLab.js';
 
@@ -68,6 +84,12 @@ function setLoginTab(tabId, btn) {
     showLoginError('');
 }
 
+let lastWorkspaceView = 'chat';
+
+function applyUiDensity() {
+    document.body.classList.toggle('density-compact', state.uiDensity === 'compact');
+}
+
 function enterAppShell() {
     const displayUser = document.getElementById('display-user');
     if (displayUser) {
@@ -77,6 +99,10 @@ function enterAppShell() {
     document.getElementById('login-view')?.classList.remove('active');
     setTimeout(() => {
         document.getElementById('app-shell')?.classList.add('active');
+        applyUiDensity();
+        applyCodeEditorPreferences();
+        updateSettingsUI();
+        updateBlackboardLockUI();
         renderPixelsAiWorkspace();
         renderFeedReset();
         clearCanvasLocal();
@@ -115,27 +141,131 @@ function disconnect() {
     }, 300);
 }
 
-function navigate(sectionId, navElement) {
+function navigate(sectionId, navElement = null) {
+    if (sectionId !== 'settings') {
+        lastWorkspaceView = sectionId;
+    }
     state.activeView = sectionId;
     document.querySelectorAll('.nav-item').forEach((el) => el.classList.remove('active'));
-    navElement.classList.add('active');
+    if (navElement) {
+        navElement.classList.add('active');
+    } else {
+        document.querySelector(`.nav-item[data-nav="${sectionId}"]`)?.classList.add('active');
+    }
     document.querySelectorAll('.content-section').forEach((el) => el.classList.remove('active'));
     document.getElementById(`${sectionId}-view`)?.classList.add('active');
 
     if (sectionId === 'chat') renderPixelsAiWorkspace();
     if (sectionId === 'feed') renderFeedStream();
-    if (sectionId === 'canvas') resizeCanvas();
+    if (sectionId === 'canvas') {
+        updateBlackboardLockUI();
+        resizeCanvas();
+    }
     if (sectionId === 'code') renderCodeLab();
     if (sectionId === 'federated') setTimeout(drawLossChart, 60);
     if (sectionId === 'research') {
         setTimeout(drawResearchChart, 60);
         refreshAuditLedger();
     }
+    if (sectionId === 'settings') {
+        updateSettingsUI();
+        syncAiDetectionBadge(state.aiApiKey);
+    }
+}
+
+function selectSettingsTab(tabKey) {
+    const isProf = state.role === 'professor';
+    const safeTab = (!isProf && (tabKey === 'classroom' || tabKey === 'course-docs'))
+        ? 'general'
+        : tabKey;
+
+    document.querySelectorAll('.settings-nav-item[data-settings-tab]').forEach((btn) => {
+        btn.classList.toggle('active', btn.dataset.settingsTab === safeTab);
+    });
+    document.querySelectorAll('.settings-pane[data-settings-pane]').forEach((pane) => {
+        pane.classList.toggle('active', pane.dataset.settingsPane === safeTab);
+    });
+}
+
+function openSettingsView(tabKey = 'general') {
+    navigate('settings');
+    selectSettingsTab(tabKey);
+}
+
+function showSharePolicyStatus(msg, isError = false) {
+    const box = document.getElementById('prof-ai-share-status');
+    if (!box) return;
+    if (!msg) {
+        box.hidden = true;
+        box.textContent = '';
+        return;
+    }
+    box.hidden = false;
+    box.className = isError ? 'inline-alert' : 'course-doc-notice';
+    box.textContent = msg;
+}
+
+async function pushClassroomPolicy(patch) {
+    if (state.role !== 'professor' || !state.sessionToken) return null;
+    try {
+        const res = await fetch('/api/classroom/policy', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+                'X-Pixels-Token': state.sessionToken,
+                'X-Pixels-Role': state.role
+            },
+            body: JSON.stringify({
+                ...patch,
+                role: state.role
+            })
+        });
+        const data = await res.json();
+        if (!res.ok) {
+            showSharePolicyStatus(data.error || res.statusText, true);
+            return null;
+        }
+        if (data.policy) {
+            state.classroomPolicy = data.policy;
+            updateSettingsUI();
+            updateBlackboardLockUI();
+        }
+        return data.policy || null;
+    } catch (err) {
+        showSharePolicyStatus(err.message, true);
+        return null;
+    }
 }
 
 function updateSettingsUI() {
+    const isProf = state.role === 'professor';
     document.getElementById('cursor-btn-circle')?.classList.toggle('active', state.cursorMode === 'circle');
     document.getElementById('cursor-btn-basic')?.classList.toggle('active', state.cursorMode === 'basic');
+
+    document.querySelectorAll('[data-ui-density]').forEach((btn) => {
+        btn.classList.toggle('active', btn.dataset.uiDensity === state.uiDensity);
+    });
+
+    const fontSelect = document.getElementById('settingsCodeFontSize');
+    if (fontSelect) fontSelect.value = String(state.codeFontSize || 14);
+    const tabSelect = document.getElementById('settingsCodeTabSize');
+    if (tabSelect) tabSelect.value = String(state.codeTabSize || 2);
+
+    const profileSummary = document.getElementById('settings-profile-summary');
+    if (profileSummary) {
+        profileSummary.textContent = state.username
+            ? `${state.username} (${isProf ? 'Instructor / Host' : 'Student'})`
+            : 'Not connected';
+    }
+
+    const navClassroom = document.getElementById('settings-nav-classroom');
+    const navCourseDocs = document.getElementById('settings-nav-course-docs');
+    const profShareCard = document.getElementById('prof-ai-share-card');
+    const studentShareCard = document.getElementById('student-ai-share-card');
+    if (navClassroom) navClassroom.hidden = !isProf;
+    if (navCourseDocs) navCourseDocs.hidden = !isProf;
+    if (profShareCard) profShareCard.hidden = !isProf;
+    if (studentShareCard) studentShareCard.hidden = isProf;
 
     const keyInput = document.getElementById('aiApiKeyInput');
     if (keyInput && keyInput.value !== state.aiApiKey) {
@@ -145,37 +275,97 @@ function updateSettingsUI() {
     if (loginKeyInput && loginKeyInput.value !== state.aiApiKey) {
         loginKeyInput.value = state.aiApiKey;
     }
-}
 
-function openSettingsModal() {
-    updateSettingsUI();
-    syncAiDetectionBadge(state.aiApiKey);
-    document.getElementById('settings-modal')?.classList.add('active');
-}
+    const policy = state.classroomPolicy || {};
+    const shared = policy.sharedAi || {};
+    const shareToggle = document.getElementById('shareAiEnabledToggle');
+    if (shareToggle) shareToggle.checked = Boolean(shared.enabled);
 
-function closeSettingsModal() {
-    document.getElementById('settings-modal')?.classList.remove('active');
+    const perMinInput = document.getElementById('shareAiPerMinInput');
+    if (perMinInput && document.activeElement !== perMinInput) {
+        perMinInput.value = String(shared.perStudentPerMin ?? 5);
+    }
+    const perSessionInput = document.getElementById('shareAiPerSessionInput');
+    if (perSessionInput && document.activeElement !== perSessionInput) {
+        perSessionInput.value = String(shared.perStudentSessionCap ?? 25);
+    }
+    const classCapInput = document.getElementById('shareAiClassCapInput');
+    if (classCapInput && document.activeElement !== classCapInput) {
+        classCapInput.value = String(shared.classroomSessionCap ?? 150);
+    }
+    const maxTokensInput = document.getElementById('shareAiMaxTokensInput');
+    if (maxTokensInput && document.activeElement !== maxTokensInput) {
+        maxTokensInput.value = String(shared.maxOutputTokens ?? 350);
+    }
+
+    const shareBadge = document.getElementById('prof-ai-share-badge');
+    if (shareBadge) {
+        shareBadge.textContent = shared.enabled
+            ? (shared.hasKey ? 'Sharing Active' : 'Enabled (No Key Set)')
+            : 'Disabled';
+    }
+
+    const profUsage = document.getElementById('prof-ai-usage-summary');
+    if (profUsage) {
+        profUsage.textContent = `Shared usage: ${shared.classroomUsed ?? 0} / ${shared.classroomSessionCap ?? 150} requests across ${shared.activeStudents ?? 0} students.`;
+    }
+
+    const studentShareStatus = document.getElementById('student-ai-share-status');
+    if (studentShareStatus) {
+        if (shared.enabled && shared.hasKey) {
+            studentShareStatus.textContent = `Instructor shared AI active · Limits: ${shared.perStudentPerMin}/min · Remaining this session: ${shared.studentRemaining ?? shared.perStudentSessionCap}/${shared.perStudentSessionCap}`;
+        } else {
+            studentShareStatus.textContent = 'Instructor shared AI is inactive.';
+        }
+    }
+
+    const bbToggle = document.getElementById('settingsBlackboardLockToggle');
+    if (bbToggle) bbToggle.checked = Boolean(policy.blackboardLocked);
+    const bbBadge = document.getElementById('settings-bb-lock-badge');
+    if (bbBadge) bbBadge.textContent = policy.blackboardLocked ? 'View-Only for Students' : 'Students Can Draw';
 }
 
 function initSettings() {
-    document.getElementById('openSettingsBtn')?.addEventListener('click', openSettingsModal);
-    document.getElementById('closeSettingsBtn')?.addEventListener('click', closeSettingsModal);
-
-    const modal = document.getElementById('settings-modal');
-    modal?.addEventListener('click', (e) => {
-        if (e.target === modal) closeSettingsModal();
+    document.getElementById('openSettingsBtn')?.addEventListener('click', () => openSettingsView('general'));
+    document.getElementById('openCourseDocsSettingsBtn')?.addEventListener('click', () => openSettingsView('course-docs'));
+    document.getElementById('settingsBackBtn')?.addEventListener('click', () => {
+        navigate(lastWorkspaceView || 'chat');
     });
-    document.addEventListener('keydown', (e) => {
-        if (e.key === 'Escape' && modal?.classList.contains('active')) {
-            closeSettingsModal();
-        }
+
+    document.querySelectorAll('.settings-nav-item[data-settings-tab]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+            selectSettingsTab(btn.dataset.settingsTab);
+        });
     });
 
     document.querySelectorAll('[data-cursor-mode]').forEach((btn) => {
         btn.addEventListener('click', () => {
             state.cursorMode = btn.dataset.cursorMode;
+            localStorage.setItem('pixels_cursor_mode', state.cursorMode);
+            applyCursorMode();
             updateSettingsUI();
         });
+    });
+
+    document.querySelectorAll('[data-ui-density]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+            state.uiDensity = btn.dataset.uiDensity === 'compact' ? 'compact' : 'comfortable';
+            localStorage.setItem('pixels_ui_density', state.uiDensity);
+            applyUiDensity();
+            updateSettingsUI();
+        });
+    });
+
+    document.getElementById('settingsCodeFontSize')?.addEventListener('change', (e) => {
+        state.codeFontSize = Number.parseInt(e.target.value, 10) || 14;
+        localStorage.setItem('pixels_code_font_size', String(state.codeFontSize));
+        applyCodeEditorPreferences();
+    });
+
+    document.getElementById('settingsCodeTabSize')?.addEventListener('change', (e) => {
+        state.codeTabSize = Number.parseInt(e.target.value, 10) || 2;
+        localStorage.setItem('pixels_code_tab_size', String(state.codeTabSize));
+        applyCodeEditorPreferences();
     });
 
     const keyInput = document.getElementById('aiApiKeyInput');
@@ -196,7 +386,7 @@ function initSettings() {
         if (btn) btn.textContent = isHidden ? 'Hide' : 'Show';
     });
 
-    document.getElementById('clearApiKeyBtn')?.addEventListener('click', () => {
+    document.getElementById('clearApiKeyBtn')?.addEventListener('click', async () => {
         state.aiApiKey = '';
         localStorage.removeItem('pixels_ai_api_key');
         if (keyInput) keyInput.value = '';
@@ -205,9 +395,12 @@ function initSettings() {
         const statusDiv = document.getElementById('ai-test-status');
         if (statusDiv) statusDiv.textContent = '';
         syncAiDetectionBadge('');
+        if (state.role === 'professor') {
+            await pushClassroomPolicy({ apiKey: '' });
+        }
     });
 
-    document.getElementById('saveSettingsBtn')?.addEventListener('click', () => {
+    document.getElementById('saveSettingsBtn')?.addEventListener('click', async () => {
         const val = document.getElementById('aiApiKeyInput')?.value.trim() || '';
         state.aiApiKey = val;
         localStorage.setItem('pixels_cursor_mode', state.cursorMode);
@@ -216,10 +409,68 @@ function initSettings() {
         if (loginKeyInput) loginKeyInput.value = val;
 
         applyCursorMode();
+        applyUiDensity();
+        applyCodeEditorPreferences();
         updateSettingsUI();
         syncAiDetectionBadge(val);
-        closeSettingsModal();
+        if (state.role === 'professor') {
+            await pushClassroomPolicy({ apiKey: val });
+        }
     });
+
+    document.getElementById('saveAiSharePolicyBtn')?.addEventListener('click', async () => {
+        const enabled = Boolean(document.getElementById('shareAiEnabledToggle')?.checked);
+        const apiKey = document.getElementById('aiApiKeyInput')?.value.trim() ?? state.aiApiKey;
+        state.aiApiKey = apiKey;
+        localStorage.setItem('pixels_ai_api_key', apiKey);
+
+        if (enabled && !apiKey) {
+            showSharePolicyStatus('Paste a Personal AI API Key above before sharing it with students.', true);
+            return;
+        }
+
+        const updated = await pushClassroomPolicy({
+            apiKey,
+            sharedAi: {
+                enabled,
+                perStudentPerMin: document.getElementById('shareAiPerMinInput')?.value,
+                perStudentSessionCap: document.getElementById('shareAiPerSessionInput')?.value,
+                classroomSessionCap: document.getElementById('shareAiClassCapInput')?.value,
+                maxOutputTokens: document.getElementById('shareAiMaxTokensInput')?.value
+            }
+        });
+        if (updated) {
+            showSharePolicyStatus(
+                updated.sharedAi.enabled
+                    ? `Sharing enabled (${updated.sharedAi.perStudentPerMin}/min, ${updated.sharedAi.perStudentSessionCap}/student cap).`
+                    : 'Shared API key disabled for students.'
+            );
+        }
+    });
+
+    document.getElementById('resetAiUsageBtn')?.addEventListener('click', async () => {
+        const updated = await pushClassroomPolicy({ resetUsage: true });
+        if (updated) {
+            showSharePolicyStatus('Shared AI quota counters reset to 0.');
+        }
+    });
+
+    document.getElementById('settingsBlackboardLockToggle')?.addEventListener('change', async (e) => {
+        await pushClassroomPolicy({ blackboardLocked: Boolean(e.target.checked) });
+    });
+
+    document.getElementById('toggleBlackboardLockBtn')?.addEventListener('click', async () => {
+        const nextLocked = !Boolean(state.classroomPolicy?.blackboardLocked);
+        await pushClassroomPolicy({ blackboardLocked: nextLocked });
+    });
+
+    document.getElementById('clearAllCodeInkBtn')?.addEventListener('click', () => {
+        clearAllCodeAnnotations(true);
+    });
+
+    document.getElementById('settingsExportAllChatsBtn')?.addEventListener('click', exportAllAiChatsMarkdown);
+    document.getElementById('settingsClearAllChatsBtn')?.addEventListener('click', clearAllAiChats);
+    document.getElementById('settingsDisconnectBtn')?.addEventListener('click', disconnect);
 
     document.getElementById('testAiKeyBtn')?.addEventListener('click', async () => {
         const statusDiv = document.getElementById('ai-test-status');
@@ -283,6 +534,13 @@ function handleBackendMessage(data) {
         case 'COURSE_DOCS_UPDATED':
             receiveCourseDocsUpdated(data.payload);
             break;
+        case 'CLASSROOM_POLICY_UPDATED':
+            if (data.payload) {
+                state.classroomPolicy = data.payload;
+                updateSettingsUI();
+                updateBlackboardLockUI();
+            }
+            break;
         case 'RECV_MSG': {
             const { eventType, payload, verified } = data;
             if (eventType === 'feed') receiveFeedPost(payload, false, Boolean(verified));
@@ -291,6 +549,7 @@ function handleBackendMessage(data) {
             else if (eventType === 'draw') remoteDraw(payload);
             else if (eventType === 'cursor') updateRemoteCursor(payload);
             else if (eventType === 'code_update') receiveCodeUpdate(payload);
+            else if (eventType === 'code_annotate') receiveCodeAnnotation(payload);
             else if (eventType === 'fl_update') receiveFederatedUpdate(payload);
             else if (eventType === 'fl_global') receiveGlobalModel(payload);
             break;
@@ -394,6 +653,8 @@ function initNavigation() {
 
 function bootstrap() {
     initCursor();
+    applyUiDensity();
+    applyCodeEditorPreferences();
     initLogin();
     initNavigation();
     initSettings();

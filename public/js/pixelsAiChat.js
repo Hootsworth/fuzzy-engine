@@ -45,15 +45,15 @@ function showCourseDocStatus(msg, isError = false) {
 
 export function renderCourseDocsPanel() {
     const isProf = state.role === 'professor';
-    const profDrawer = document.getElementById('course-docs-prof-drawer');
     const studentStatus = document.getElementById('course-docs-student-status');
     const studentLabel = document.getElementById('course-docs-student-label');
+    const manageBtn = document.getElementById('openCourseDocsSettingsBtn');
     const profCount = document.getElementById('course-prof-count');
     const listEl = document.getElementById('course-docs-list');
     const headerPill = document.getElementById('pixels-ai-docs-pill');
 
-    if (profDrawer) profDrawer.hidden = !isProf;
-    if (studentStatus) studentStatus.hidden = isProf;
+    if (manageBtn) manageBtn.hidden = !isProf;
+    if (studentStatus) studentStatus.hidden = false;
 
     const docs = isProf && Array.isArray(state.courseDocs) ? state.courseDocs : [];
     const hasDocs = Boolean(state.hasCourseDocs || docs.length > 0);
@@ -474,6 +474,34 @@ function exportActiveChatMarkdown() {
     a.click();
     a.remove();
     setTimeout(() => URL.revokeObjectURL(url), 1000);
+}
+
+export function exportAllAiChatsMarkdown() {
+    const lines = ['# Pixels AI Session Archive', ''];
+    for (const session of state.aiSessions) {
+        lines.push(`## ${session.title}`);
+        lines.push('');
+        for (const m of session.messages) {
+            lines.push(`### ${m.role === 'user' ? (state.username || 'User') : 'Pixels AI'}`);
+            lines.push(m.text);
+            lines.push('');
+        }
+    }
+    const blob = new Blob([lines.join('\n')], { type: 'text/markdown;charset=utf-8' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `pixels-ai-all-chats.md`;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+}
+
+export function clearAllAiChats() {
+    state.aiSessions = createDefaultAiSessions();
+    state.activeAiSessionId = state.aiSessions[0].id;
+    renderPixelsAiWorkspace();
 }
 
 export function renderPixelsAiWorkspace() {
