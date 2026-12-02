@@ -1,21 +1,79 @@
-const DEFAULT_HOST_CODE = `// Host / Professor Reference Code Workspace
-// Changes here mirror live on all connected student screens!
-function calculateFedAvg(updates) {
-  const total = updates.reduce((sum, u) => sum + u.samples, 0);
-  if (total <= 0) return { w: 0, b: 0 };
-  return updates.reduce((global, u) => {
-    const share = u.samples / total;
-    global.w += u.w * share;
-    global.b += u.b * share;
-    return global;
-  }, { w: 0, b: 0 });
-}
-`;
+const DEFAULT_HOST_CODES = {
+    python: `# Host / Professor Reference (Python 3)
+# Changes here mirror live on all connected student screens!
+import sys
 
-const DEFAULT_STUDENT_CODE = `// Student Workspace
-// Write your experiment or algorithm code here...
-console.log("Connected to Pixels Mesh Node!");
-`;
+def fedavg(updates):
+    total = sum(u["samples"] for u in updates)
+    if total <= 0:
+        return 0.0, 0.0
+    w = sum(u["w"] * (u["samples"] / total) for u in updates)
+    b = sum(u["b"] * (u["samples"] / total) for u in updates)
+    return w, b
+
+sample_updates = [
+    {"samples": 120, "w": 2.45, "b": 9.8},
+    {"samples": 80, "w": 2.60, "b": 10.2},
+]
+w, b = fedavg(sample_updates)
+print(f"FedAvg Global -> w={w:.4f}, b={b:.4f}")
+`,
+    cpp: `// Host / Professor Reference (C++17)
+// Changes here mirror live on all connected student screens!
+#include <iomanip>
+#include <iostream>
+#include <vector>
+
+struct ClientUpdate {
+    int samples;
+    double w;
+    double b;
+};
+
+int main() {
+    std::vector<ClientUpdate> updates = {
+        {120, 2.45, 9.80},
+        {80, 2.60, 10.20}
+    };
+
+    double total = 0.0;
+    for (const auto& u : updates) total += u.samples;
+
+    double w = 0.0, b = 0.0;
+    for (const auto& u : updates) {
+        double share = u.samples / total;
+        w += u.w * share;
+        b += u.b * share;
+    }
+
+    std::cout << std::fixed << std::setprecision(4)
+              << "FedAvg Global -> w=" << w << ", b=" << b << "\\n";
+    return 0;
+}
+`
+};
+
+const DEFAULT_STUDENT_CODES = {
+    python: `# Student Sandbox (Python 3)
+# Press Run Code (or Ctrl/Cmd + Enter) to execute locally!
+name = input().strip() if False else "Pixels Node"
+squares = [x * x for x in range(1, 6)]
+print(f"{name} ready | squares={squares}")
+`,
+    cpp: `// Student Sandbox (C++17)
+// Press Run Code (or Ctrl/Cmd + Enter) to compile & execute locally!
+#include <iostream>
+#include <vector>
+
+int main() {
+    std::vector<int> vals = {1, 2, 3, 4, 5};
+    int sum = 0;
+    for (int v : vals) sum += v * v;
+    std::cout << "Pixels C++17 Node ready | sum_sq=" << sum << "\\n";
+    return 0;
+}
+`
+};
 
 export const CHANNELS = ['#general', '#fl-experiments', '#code-lab', '#audit-log'];
 
@@ -52,10 +110,13 @@ export const state = {
     feedScope: 'broadcast',
     feedAttachment: null,
 
+    codeLanguage: 'python',
     codeDocs: {},
     activeCodeOwner: '',
-    hostCodeBuffer: DEFAULT_HOST_CODE,
-    studentCodeBuffer: DEFAULT_STUDENT_CODE,
+    hostCodeBuffers: { ...DEFAULT_HOST_CODES },
+    studentCodeBuffers: { ...DEFAULT_STUDENT_CODES },
+    hostCodeBuffer: DEFAULT_HOST_CODES.python,
+    studentCodeBuffer: DEFAULT_STUDENT_CODES.python,
 
     flDatasetKey: 'credit_fairness',
     flAggregator: 'fedavg',
@@ -100,10 +161,13 @@ export function resetSessionState() {
     state.chatChannels = createChatChannels();
     state.unreadCounts = new Map(CHANNELS.map((c) => [c, 0]));
     state.feedAttachment = null;
+    state.codeLanguage = 'python';
     state.codeDocs = {};
     state.activeCodeOwner = '';
-    state.hostCodeBuffer = DEFAULT_HOST_CODE;
-    state.studentCodeBuffer = DEFAULT_STUDENT_CODE;
+    state.hostCodeBuffers = { ...DEFAULT_HOST_CODES };
+    state.studentCodeBuffers = { ...DEFAULT_STUDENT_CODES };
+    state.hostCodeBuffer = DEFAULT_HOST_CODES.python;
+    state.studentCodeBuffer = DEFAULT_STUDENT_CODES.python;
     state.flClientUpdates = {};
     state.strokes = [];
     for (const entry of state.remoteCursors.values()) {

@@ -103,7 +103,7 @@ function generateOfflineAiResponse(prompt) {
             '3. Check if an aggressive Byzantine behavior (sign_flip / gaussian_poison) is active.'
         );
     }
-    return `[Built-in Offline SLM]: Processed "${prompt}" for active view "${state.activeView}". Switch to Ollama Local in Settings ⚙️ for full local LLM inference at ${state.ollamaHost}.`;
+    return `[Built-in Offline SLM]: Processed "${prompt}" for active view "${state.activeView}". Switch to Ollama Local in Settings for full local LLM inference at ${state.ollamaHost}.`;
 }
 
 export function toggleAiDrawer() {
@@ -137,7 +137,7 @@ export async function submitAiPromptText(text) {
 
             if (!res.ok || data.error) {
                 appendAiMessage(
-                    `⚠️ Ollama unavailable: ${data.error || res.statusText}\n\n[Offline SLM Fallback]:\n${generateOfflineAiResponse(clean)}`,
+                    `[Ollama Unavailable]: ${data.error || res.statusText}\n\n[Offline SLM Fallback]:\n${generateOfflineAiResponse(clean)}`,
                     'assistant'
                 );
             } else {
@@ -146,7 +146,7 @@ export async function submitAiPromptText(text) {
         } catch (err) {
             loadingNode?.remove();
             appendAiMessage(
-                `⚠️ Ollama Error: ${err.message}\n\n[Offline SLM Fallback]:\n${generateOfflineAiResponse(clean)}`,
+                `[Ollama Error]: ${err.message}\n\n[Offline SLM Fallback]:\n${generateOfflineAiResponse(clean)}`,
                 'assistant'
             );
         }

@@ -353,7 +353,7 @@ export function aggregateFederatedRound() {
     });
 
     const dropMsg = agg.rejectedUsers.length > 0 ? ` Rejected outliers: ${agg.rejectedUsers.join(', ')}.` : '';
-    renderFlLog(`⚡ ${state.flAggregator.toUpperCase()} Round ${state.flModel.round} complete (${agg.participantCount} nodes, eval loss=${evalRes.loss}${evalRes.accuracy !== null ? `, acc=${(evalRes.accuracy * 100).toFixed(1)}%` : ''}).${dropMsg}`);
+    renderFlLog(`[FEDAVG] ${state.flAggregator.toUpperCase()} Round ${state.flModel.round} complete (${agg.participantCount} nodes, eval loss=${evalRes.loss}${evalRes.accuracy !== null ? `, acc=${(evalRes.accuracy * 100).toFixed(1)}%` : ''}).${dropMsg}`);
 }
 
 export function simulateCohortRound() {
@@ -409,7 +409,7 @@ export function simulateCohortRound() {
 
     const dropMsg = res.rejectedUsers.length > 0 ? ` Dropped: ${res.rejectedUsers.join(', ')}.` : '';
     const fairMsg = res.fairness ? ` DPD=${res.fairness.demographicParityDiff}, EOD=${res.fairness.equalizedOddsDiff}.` : '';
-    renderFlLog(`🧪 5-Node Cohort Round ${state.flModel.round} [${state.flAggregator}, atk=${state.flAttackMode}]: Loss=${res.evalLoss}${res.evalAccuracy !== null ? `, Acc=${(res.evalAccuracy * 100).toFixed(1)}%` : ''}.${fairMsg}${dropMsg}`);
+    renderFlLog(`[COHORT] 5-Node Round ${state.flModel.round} [${state.flAggregator}, atk=${state.flAttackMode}]: Loss=${res.evalLoss}${res.evalAccuracy !== null ? `, Acc=${(res.evalAccuracy * 100).toFixed(1)}%` : ''}.${fairMsg}${dropMsg}`);
 }
 
 export function runMiaAudit() {
@@ -440,7 +440,7 @@ export function runMiaAudit() {
             }
         });
 
-        renderFlLog(`🔍 MIA Privacy Audit: ROC-AUC=${res.aucRoc}, Attack Acc=${(res.miaAccuracy * 100).toFixed(1)}%, Risk=${res.riskLevel} (Member avg loss ${res.memberAvgLoss} vs Non-member ${res.nonMemberAvgLoss}).`);
+        renderFlLog(`[MIA AUDIT] ROC-AUC=${res.aucRoc}, Attack Acc=${(res.miaAccuracy * 100).toFixed(1)}%, Risk=${res.riskLevel} (Member avg loss ${res.memberAvgLoss} vs Non-member ${res.nonMemberAvgLoss}).`);
     } catch (err) {
         renderFlLog(`MIA audit failed: ${err.message}`);
     }

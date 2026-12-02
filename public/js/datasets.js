@@ -5,7 +5,7 @@ export const DATASET_CATALOG = {
     salary: {
         key: 'salary',
         name: 'Salary Predictor (Linear Regression)',
-        shortTitle: '📈 Salary',
+        shortTitle: 'Salary',
         desc: 'Linear Reg (y=wx+b)',
         kind: 'linear',
         task: 'regression',
@@ -19,7 +19,7 @@ export const DATASET_CATALOG = {
     churn: {
         key: 'churn',
         name: 'Customer Churn (2D Logistic)',
-        shortTitle: '⚡ Churn',
+        shortTitle: 'Churn',
         desc: '2D Logistic (BCE)',
         kind: 'logistic2d',
         task: 'binary',
@@ -33,7 +33,7 @@ export const DATASET_CATALOG = {
     credit_fairness: {
         key: 'credit_fairness',
         name: 'Credit Approval Fairness (MLP 8→16→1)',
-        shortTitle: '⚖️ Credit',
+        shortTitle: 'Credit',
         desc: 'Fairness MLP (DPD/EOD)',
         kind: 'mlp',
         task: 'binary',
@@ -47,7 +47,7 @@ export const DATASET_CATALOG = {
     digits_mlp: {
         key: 'digits_mlp',
         name: '8x8 Digit Recognizer (MLP 64→20→10)',
-        shortTitle: '🔢 Digits',
+        shortTitle: 'Digits',
         desc: '64px Multi-Class NN',
         kind: 'mlp',
         task: 'multiclass',

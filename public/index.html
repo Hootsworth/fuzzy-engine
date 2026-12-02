@@ -15,7 +15,13 @@
         <div class="bg-typography">PIXELS</div>
         <div class="login-box hover-target">
             <div class="login-brand">
-                <div class="brand-mark" aria-hidden="true"><span></span><span></span><span></span></div>
+                <svg class="brand-mark-svg" viewBox="0 0 64 52" width="54" height="44" aria-hidden="true">
+                    <path class="brand-shadow" d="M16 7 H52 A10 10 0 0 1 62 17 V31 A10 10 0 0 1 52 41 H25 L13 49 V41 H16 A10 10 0 0 1 6 31 V17 A10 10 0 0 1 16 7 Z"></path>
+                    <path class="brand-body" d="M12 3 H48 A10 10 0 0 1 58 13 V27 A10 10 0 0 1 48 37 H21 L9 45 V37 H12 A10 10 0 0 1 2 27 V13 A10 10 0 0 1 12 3 Z"></path>
+                    <circle cx="19" cy="20" r="4.2" class="brand-dot brand-dot-1"></circle>
+                    <circle cx="30" cy="20" r="4.2" class="brand-dot brand-dot-2"></circle>
+                    <circle cx="41" cy="20" r="4.2" class="brand-dot brand-dot-3"></circle>
+                </svg>
                 <h1>Pixels<span style="color: var(--accent-1);">.</span></h1>
             </div>
             <p class="login-subtitle">Local-first P2P research mesh</p>
@@ -48,7 +54,10 @@
             <div id="host-tab" class="login-tab-content">
                 <form id="hostLanForm">
                     <input id="lanHostInput" type="text" class="neo-input text-input" placeholder="LAN Server Name (e.g. Core-Net)" autocomplete="off">
-                    <button type="submit" class="btn magnetic-btn" style="width: 100%; font-size: 1.1rem; padding: 1rem;">Host LAN Server ⚡</button>
+                    <button type="submit" class="btn magnetic-btn" style="width: 100%; font-size: 1.1rem; padding: 1rem;">
+                        <svg class="ui-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"></path></svg>
+                        Host LAN Server
+                    </button>
                 </form>
             </div>
 
@@ -58,7 +67,10 @@
                         <input id="directIpInput" type="text" class="neo-input text-input" placeholder="IP Address (e.g. 127.0.0.1)" autocomplete="off" style="flex: 2; margin-bottom: 0;">
                         <input id="directPortInput" type="number" class="neo-input text-input" placeholder="Port" min="1" max="65535" autocomplete="off" style="flex: 1; margin-bottom: 0;">
                     </div>
-                    <button type="submit" class="btn magnetic-btn" style="width: 100%; font-size: 1.1rem; padding: 1rem;">Connect Direct Node ↗</button>
+                    <button type="submit" class="btn magnetic-btn" style="width: 100%; font-size: 1.1rem; padding: 1rem;">
+                        <svg class="ui-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17L17 7"></path><path d="M7 7h10v10"></path></svg>
+                        Connect Direct Node
+                    </button>
                 </form>
             </div>
         </div>
@@ -68,17 +80,41 @@
         <nav class="sidebar" aria-label="Main navigation">
             <div class="logo">
                 <div class="brand-lockup">
-                    <div class="brand-mark" aria-hidden="true"><span></span><span></span><span></span></div>
+                    <svg class="brand-mark-svg" viewBox="0 0 64 52" width="52" height="42" aria-hidden="true">
+                        <path class="brand-shadow" d="M16 7 H52 A10 10 0 0 1 62 17 V31 A10 10 0 0 1 52 41 H25 L13 49 V41 H16 A10 10 0 0 1 6 31 V17 A10 10 0 0 1 16 7 Z"></path>
+                        <path class="brand-body" d="M12 3 H48 A10 10 0 0 1 58 13 V27 A10 10 0 0 1 48 37 H21 L9 45 V37 H12 A10 10 0 0 1 2 27 V13 A10 10 0 0 1 12 3 Z"></path>
+                        <circle cx="19" cy="20" r="4.2" class="brand-dot brand-dot-1"></circle>
+                        <circle cx="30" cy="20" r="4.2" class="brand-dot brand-dot-2"></circle>
+                        <circle cx="41" cy="20" r="4.2" class="brand-dot brand-dot-3"></circle>
+                    </svg>
                     <span>Pixels<span style="color: var(--accent-2);">.</span></span>
                 </div>
             </div>
             <div class="nav-list">
-                <button type="button" class="nav-item hover-target active" data-nav="chat"><span>💬</span> Comm-Link</button>
-                <button type="button" class="nav-item hover-target" data-nav="feed"><span>🛰️</span> Social Feed</button>
-                <button type="button" class="nav-item hover-target" data-nav="code"><span>⌨️</span> Code Lab</button>
-                <button type="button" class="nav-item hover-target" data-nav="federated"><span>∑</span> Fed ML</button>
-                <button type="button" class="nav-item hover-target" data-nav="research"><span>🔬</span> Research Lab</button>
-                <button type="button" class="nav-item hover-target" data-nav="canvas"><span>🎨</span> Sync-Board</button>
+                <button type="button" class="nav-item hover-target active" data-nav="chat">
+                    <svg class="ui-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path></svg>
+                    Comm-Link
+                </button>
+                <button type="button" class="nav-item hover-target" data-nav="feed">
+                    <svg class="ui-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.9 19.1C1 15.2 1 8.8 4.9 4.9"></path><path d="M7.8 16.2c-2.3-2.3-2.3-6.1 0-8.5"></path><path d="M19.1 4.9c3.9 3.9 3.9 10.3 0 14.2"></path><path d="M16.2 7.8c2.3 2.3 2.3 6.1 0 8.5"></path><path d="M12 12h.01"></path></svg>
+                    Social Feed
+                </button>
+                <button type="button" class="nav-item hover-target" data-nav="code">
+                    <svg class="ui-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 17l6-6-6-6"></path><path d="M12 19h8"></path></svg>
+                    Code Lab
+                </button>
+                <button type="button" class="nav-item hover-target" data-nav="federated">
+                    <svg class="ui-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="5" r="3"></circle><circle cx="5" cy="19" r="3"></circle><circle cx="19" cy="19" r="3"></circle><path d="M12 8v4"></path><path d="M7.2 16.5L12 12l4.8 4.5"></path></svg>
+                    Fed ML
+                </button>
+                <button type="button" class="nav-item hover-target" data-nav="research">
+                    <svg class="ui-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 3h6"></path><path d="M10 3v6l-5 8a2 2 0 0 0 1.7 3h10.6a2 2 0 0 0 1.7-3l-5-8V3"></path><path d="M8.5 14h7"></path></svg>
+                    Research Lab
+                </button>
+                <button type="button" class="nav-item hover-target" data-nav="canvas">
+                    <svg class="ui-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9"></path><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"></path></svg>
+                    Sync-Board
+                </button>
             </div>
             <div class="user-status">
                 <div>
@@ -87,7 +123,10 @@
                     <div class="display-net-details" id="display-net-details">Nodes: 0</div>
                 </div>
                 <div class="user-status-actions">
-                    <button type="button" id="openSettingsBtn" class="btn btn-outline hover-target magnetic-btn" style="flex: 1; padding: 0.6rem 0.4rem; font-size: 0.8rem;">⚙️ Settings</button>
+                    <button type="button" id="openSettingsBtn" class="btn btn-outline hover-target magnetic-btn" style="flex: 1; padding: 0.6rem 0.4rem; font-size: 0.8rem;">
+                        <svg class="ui-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"></circle><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.78 1 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path></svg>
+                        Settings
+                    </button>
                     <button type="button" id="disconnectBtn" class="btn btn-outline hover-target magnetic-btn" style="flex: 1; padding: 0.6rem 0.4rem; font-size: 0.8rem;">Disconnect</button>
                 </div>
             </div>
@@ -137,7 +176,7 @@
                             <div class="stat-tile" style="background: var(--accent-3); color: var(--text-color);">
                                 <span>Targeted lane</span>
                                 <strong>Mesh-Filtered Post</strong>
-                                <small>Filtered to handle on UI (E2E encryption in Phase 2).</small>
+                                <small>Filtered to handle on UI (Ed25519 signed transport).</small>
                             </div>
                         </div>
                     </aside>
@@ -176,23 +215,54 @@
                         <div class="status-chip" id="code-role-chip">Student</div>
                         <div class="editor-list" id="editor-list"></div>
                         <div style="margin-top: auto; padding-top: 1rem;">
-                            <button type="button" class="btn btn-outline hover-target magnetic-btn" data-toggle-ai style="width: 100%; font-size: 0.85rem;">🤖 AI Assistant</button>
+                            <button type="button" class="btn btn-outline hover-target magnetic-btn" data-toggle-ai style="width: 100%; font-size: 0.85rem;">
+                                <svg class="ui-icon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="2"></rect><rect x="9" y="9" width="6" height="6"></rect><path d="M9 1v3"></path><path d="M15 1v3"></path><path d="M9 20v3"></path><path d="M15 20v3"></path><path d="M20 9h3"></path><path d="M20 14h3"></path><path d="M1 9h3"></path><path d="M1 14h3"></path></svg>
+                                AI Assistant
+                            </button>
                         </div>
                     </aside>
 
-                    <section class="lab-panel hover-target" style="min-width: 0; display: flex; flex-direction: column;">
-                        <div class="lab-header">
+                    <section class="lab-panel code-lab-main hover-target">
+                        <div class="lab-header" style="margin-bottom: 0;">
                             <div>
-                                <div class="lab-kicker" id="editor-owner-label">Student Workspace &amp; Host Shadow</div>
-                                <h2 style="font-size: 1.8rem; line-height: 1;" id="editor-title">Collaborative Code Lab</h2>
+                                <div class="lab-kicker" id="editor-owner-label">Local Compiler Sandbox &amp; Live Shadow</div>
+                                <h2 style="font-size: 1.65rem; line-height: 1;" id="editor-title">Collaborative Code Lab</h2>
                             </div>
-                            <div style="display: flex; gap: 0.5rem; align-items: center;">
-                                <div class="status-chip" id="editor-access-label">Active</div>
-                                <button type="button" class="btn btn-outline hover-target magnetic-btn" data-toggle-ai style="padding: 0.5rem 0.9rem; font-size: 0.8rem;">🤖 SLM Assistant</button>
+                            <div style="display: flex; gap: 0.5rem; align-items: center; flex-wrap: wrap;">
+                                <select id="code-language-select" class="fl-select code-lang-select" aria-label="Compiler language">
+                                    <option value="python">Python 3</option>
+                                    <option value="cpp">C++17</option>
+                                </select>
+                                <button type="button" id="runCodeBtn" class="btn fl-btn-sm magnetic-btn hover-target">
+                                    <svg class="ui-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="5 3 19 12 5 21 5 3"></polygon></svg>
+                                    Run Python 3
+                                </button>
+                                <button type="button" id="runInspectedBtn" class="btn btn-outline fl-btn-sm hover-target" hidden>
+                                    <svg class="ui-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="5 3 19 12 5 21 5 3"></polygon></svg>
+                                    Run Student
+                                </button>
+                                <button type="button" class="btn btn-outline fl-btn-sm hover-target magnetic-btn" data-toggle-ai>
+                                    <svg class="ui-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="2"></rect><rect x="9" y="9" width="6" height="6"></rect><path d="M9 1v3"></path><path d="M15 1v3"></path><path d="M9 20v3"></path><path d="M15 20v3"></path></svg>
+                                    SLM
+                                </button>
                             </div>
                         </div>
 
                         <div id="code-workspace-container" class="dual-editor-grid"></div>
+
+                        <div id="code-console" class="code-console">
+                            <div class="code-console-header">
+                                <div class="code-console-meta">
+                                    <span id="code-run-status" class="code-status-pill" data-tone="neutral">Ready</span>
+                                    <span id="code-run-meta">Python 3 &amp; C++17 local compiler ready</span>
+                                </div>
+                                <div class="code-console-actions">
+                                    <input id="codeStdinInput" type="text" class="code-stdin-input text-input" placeholder="stdin (optional)" autocomplete="off">
+                                    <button type="button" id="clearConsoleBtn" class="code-console-clear">Clear</button>
+                                </div>
+                            </div>
+                            <pre id="code-console-output" class="code-console-output">Click "Run" (or press Ctrl/Cmd + Enter) to compile and execute locally.</pre>
+                        </div>
                     </section>
                 </div>
             </section>
@@ -205,25 +275,37 @@
                             <h3 style="font-size: 1.35rem; line-height: 1.05;">Practice FL Path</h3>
                         </div>
                         <div class="status-chip" id="fl-role-chip">Student Node</div>
-                        <p style="font-weight: 700; opacity: 0.72; line-height: 1.35; font-size: 0.85rem;">Train local models on private browser data. Share parameter updates over LAN mesh without exposing raw samples.</p>
+                        <p style="font-weight: 700; opacity: 0.72; line-height: 1.35; font-size: 0.85rem;">Train local models on private data. Share parameter updates over LAN mesh without exposing raw samples.</p>
 
                         <div class="feed-divider"></div>
                         <div class="lab-kicker">1. Select Dataset Path</div>
                         <div class="fl-dataset-grid">
                             <button type="button" class="fl-dataset-card hover-target" id="dataset-card-salary" data-fl-dataset="salary">
-                                <span class="fl-dataset-title">📈 Salary</span>
+                                <span class="fl-dataset-title">
+                                    <svg class="ui-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="23 6 13.5 15.5 8.5 10.5 1 18"></polyline><polyline points="17 6 23 6 23 12"></polyline></svg>
+                                    Salary
+                                </span>
                                 <span class="fl-dataset-desc">Linear Reg (MSE)</span>
                             </button>
                             <button type="button" class="fl-dataset-card hover-target" id="dataset-card-churn" data-fl-dataset="churn">
-                                <span class="fl-dataset-title">⚡ Churn</span>
+                                <span class="fl-dataset-title">
+                                    <svg class="ui-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"></polyline></svg>
+                                    Churn
+                                </span>
                                 <span class="fl-dataset-desc">2D Logistic (BCE)</span>
                             </button>
                             <button type="button" class="fl-dataset-card active hover-target" id="dataset-card-credit_fairness" data-fl-dataset="credit_fairness">
-                                <span class="fl-dataset-title">⚖️ Credit</span>
+                                <span class="fl-dataset-title">
+                                    <svg class="ui-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v18"></path><path d="M5 7h14"></path><path d="M3 14l2-7 2 7a3 3 0 0 1-4 0z"></path><path d="M17 14l2-7 2 7a3 3 0 0 1-4 0z"></path></svg>
+                                    Credit
+                                </span>
                                 <span class="fl-dataset-desc">Fairness MLP</span>
                             </button>
                             <button type="button" class="fl-dataset-card hover-target" id="dataset-card-digits_mlp" data-fl-dataset="digits_mlp">
-                                <span class="fl-dataset-title">🔢 Digits</span>
+                                <span class="fl-dataset-title">
+                                    <svg class="ui-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7"></rect><rect x="14" y="3" width="7" height="7"></rect><rect x="14" y="14" width="7" height="7"></rect><rect x="3" y="14" width="7" height="7"></rect></svg>
+                                    Digits
+                                </span>
                                 <span class="fl-dataset-desc">8x8 Pattern MLP</span>
                             </button>
                         </div>
@@ -281,27 +363,30 @@
                         </div>
 
                         <div style="margin-top: auto; padding-top: 1rem;">
-                            <button type="button" class="btn btn-outline hover-target magnetic-btn" data-toggle-ai style="width: 100%; font-size: 0.85rem;">🤖 FL AI Tutor</button>
+                            <button type="button" class="btn btn-outline hover-target magnetic-btn" data-toggle-ai style="width: 100%; font-size: 0.85rem;">
+                                <svg class="ui-icon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="2"></rect><rect x="9" y="9" width="6" height="6"></rect><path d="M9 1v3"></path><path d="M15 1v3"></path><path d="M9 20v3"></path><path d="M15 20v3"></path></svg>
+                                FL AI Tutor
+                            </button>
                         </div>
                     </aside>
 
                     <section class="lab-panel hover-target" style="min-width: 0; display: flex; flex-direction: column;">
                         <div class="fl-pipeline-stepper">
                             <div class="fl-step active" id="fl-step-1"><span class="fl-step-num">1</span> Pick Data</div>
-                            <div style="opacity: 0.3;">➔</div>
+                            <svg class="ui-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round" style="opacity: 0.35;" aria-hidden="true"><polyline points="9 18 15 12 9 6"></polyline></svg>
                             <div class="fl-step" id="fl-step-2"><span class="fl-step-num">2</span> Local Train</div>
-                            <div style="opacity: 0.3;">➔</div>
+                            <svg class="ui-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round" style="opacity: 0.35;" aria-hidden="true"><polyline points="9 18 15 12 9 6"></polyline></svg>
                             <div class="fl-step" id="fl-step-3"><span class="fl-step-num">3</span> Share Update</div>
-                            <div style="opacity: 0.3;">➔</div>
+                            <svg class="ui-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round" style="opacity: 0.35;" aria-hidden="true"><polyline points="9 18 15 12 9 6"></polyline></svg>
                             <div class="fl-step" id="fl-step-4"><span class="fl-step-num">4</span> FedAvg Aggregation</div>
                         </div>
 
                         <div class="lab-header">
                             <div>
-                                <div class="lab-kicker" id="fl-dataset-label">Dataset Path: Salary Predictor (Linear Regression)</div>
+                                <div class="lab-kicker" id="fl-dataset-label">Dataset Path: Credit Approval Fairness</div>
                                 <h2 style="font-size: 1.8rem; line-height: 1;">FL Global Round <span id="fl-round">0</span></h2>
                             </div>
-                            <div class="status-chip" id="fl-sample-label">100 Private Samples</div>
+                            <div class="status-chip" id="fl-sample-label">160 Private Samples</div>
                         </div>
 
                         <div class="metric-grid">
@@ -333,10 +418,22 @@
                         </div>
 
                         <div class="fl-controls">
-                            <button type="button" id="flTrainBtn" class="btn fl-btn-sm magnetic-btn hover-target">Train + Share 🚀</button>
-                            <button type="button" id="flAggregateBtn" class="btn fl-btn-sm btn-outline magnetic-btn hover-target">Aggregate ⚡</button>
-                            <button type="button" id="flCohortBtn" class="btn fl-btn-sm btn-outline magnetic-btn hover-target">5-Node Cohort Round 🧪</button>
-                            <button type="button" id="flMiaBtn" class="btn fl-btn-sm btn-outline magnetic-btn hover-target">MIA Audit 🔍</button>
+                            <button type="button" id="flTrainBtn" class="btn fl-btn-sm magnetic-btn hover-target">
+                                <svg class="ui-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="5 3 19 12 5 21 5 3"></polygon></svg>
+                                Train + Share
+                            </button>
+                            <button type="button" id="flAggregateBtn" class="btn fl-btn-sm btn-outline magnetic-btn hover-target">
+                                <svg class="ui-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"></path></svg>
+                                Aggregate
+                            </button>
+                            <button type="button" id="flCohortBtn" class="btn fl-btn-sm btn-outline magnetic-btn hover-target">
+                                <svg class="ui-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="12 2 2 7 12 12 22 7 12 2"></polygon><polyline points="2 17 12 22 22 17"></polyline><polyline points="2 12 12 17 22 12"></polyline></svg>
+                                5-Node Cohort Round
+                            </button>
+                            <button type="button" id="flMiaBtn" class="btn fl-btn-sm btn-outline magnetic-btn hover-target">
+                                <svg class="ui-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="8"></circle><path d="M21 21l-4.35-4.35"></path></svg>
+                                MIA Audit
+                            </button>
                             <button type="button" id="flResetBtn" class="btn fl-btn-sm btn-outline magnetic-btn hover-target">Reset</button>
                         </div>
                         <div class="fl-log" id="fl-log"></div>
@@ -372,14 +469,29 @@
                             </div>
                         </div>
 
-                        <button type="button" id="runBenchmarkBtn" class="btn fl-btn-sm magnetic-btn hover-target" style="width: 100%;">Run Benchmark Sweep ▶</button>
+                        <button type="button" id="runBenchmarkBtn" class="btn fl-btn-sm magnetic-btn hover-target" style="width: 100%;">
+                            <svg class="ui-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="5 3 19 12 5 21 5 3"></polygon></svg>
+                            Run Benchmark Sweep
+                        </button>
                         <div class="feed-divider"></div>
                         <div class="lab-kicker">Responsible AI Exports</div>
-                        <button type="button" id="exportModelCardBtn" class="btn btn-outline fl-btn-sm magnetic-btn hover-target" style="width: 100%;">📄 Model Card (.md)</button>
-                        <button type="button" id="exportCsvBtn" class="btn btn-outline fl-btn-sm magnetic-btn hover-target" style="width: 100%;">📊 Results CSV (.csv)</button>
-                        <button type="button" id="exportBundleBtn" class="btn btn-outline fl-btn-sm magnetic-btn hover-target" style="width: 100%;">🔐 Audit Bundle (.json)</button>
+                        <button type="button" id="exportModelCardBtn" class="btn btn-outline fl-btn-sm magnetic-btn hover-target" style="width: 100%;">
+                            <svg class="ui-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline><line x1="16" y1="13" x2="8" y2="13"></line><line x1="16" y1="17" x2="8" y2="17"></line></svg>
+                            Model Card (.md)
+                        </button>
+                        <button type="button" id="exportCsvBtn" class="btn btn-outline fl-btn-sm magnetic-btn hover-target" style="width: 100%;">
+                            <svg class="ui-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="18" y1="20" x2="18" y2="10"></line><line x1="12" y1="20" x2="12" y2="4"></line><line x1="6" y1="20" x2="6" y2="14"></line></svg>
+                            Results CSV (.csv)
+                        </button>
+                        <button type="button" id="exportBundleBtn" class="btn btn-outline fl-btn-sm magnetic-btn hover-target" style="width: 100%;">
+                            <svg class="ui-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect><path d="M7 11V7a5 5 0 0 1 10 0v4"></path></svg>
+                            Audit Bundle (.json)
+                        </button>
                         <div style="margin-top: auto; padding-top: 0.5rem;">
-                            <button type="button" id="runGovernanceReviewBtn" class="btn btn-outline fl-btn-sm magnetic-btn hover-target" style="width: 100%;">🤖 AI Governance Review</button>
+                            <button type="button" id="runGovernanceReviewBtn" class="btn btn-outline fl-btn-sm magnetic-btn hover-target" style="width: 100%;">
+                                <svg class="ui-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="2"></rect><rect x="9" y="9" width="6" height="6"></rect><path d="M9 1v3"></path><path d="M15 1v3"></path></svg>
+                                AI Governance Review
+                            </button>
                         </div>
                     </aside>
 
@@ -434,8 +546,13 @@
     <div id="settings-modal" class="modal-overlay" role="dialog" aria-modal="true" aria-labelledby="settingsModalTitle">
         <div class="settings-card hover-target">
             <div style="display: flex; align-items: center; justify-content: space-between;">
-                <h2 id="settingsModalTitle" style="font-size: 1.8rem; line-height: 1;">App Settings ⚙️</h2>
-                <button type="button" id="closeSettingsBtn" class="action-btn hover-target" style="font-size: 1.4rem;" aria-label="Close settings">✕</button>
+                <h2 id="settingsModalTitle" style="font-size: 1.8rem; line-height: 1; display: inline-flex; align-items: center; gap: 0.55rem;">
+                    <svg class="ui-icon" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"></circle><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.78 1 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path></svg>
+                    App Settings
+                </h2>
+                <button type="button" id="closeSettingsBtn" class="action-btn hover-target" aria-label="Close settings">
+                    <svg class="ui-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+                </button>
             </div>
 
             <div class="settings-row">
@@ -474,7 +591,9 @@
                 <h3 style="font-size: 1.2rem; line-height: 1;">SLM AI Assistant</h3>
                 <small style="opacity: 0.8; font-weight: 700; text-transform: uppercase;" id="ai-mode-label">Mode: Ollama Local</small>
             </div>
-            <button type="button" id="closeAiDrawerBtn" class="action-btn hover-target" style="color: #fff; font-size: 1.4rem;" aria-label="Close AI drawer">✕</button>
+            <button type="button" id="closeAiDrawerBtn" class="action-btn hover-target" style="color: #fff;" aria-label="Close AI drawer">
+                <svg class="ui-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+            </button>
         </div>
         <div class="ai-body" id="ai-chat-body">
             <div class="ai-msg assistant">
@@ -483,10 +602,22 @@
         </div>
         <div class="ai-footer">
             <div class="ai-chip-bar">
-                <button type="button" class="ai-chip" data-ai-prompt="Explain the current Fairness Gap (DPD and EOD) across groups">⚖️ Fairness Gap</button>
-                <button type="button" class="ai-chip" data-ai-prompt="Compare Krum vs FedAvg when a Byzantine node sends poisoned weights">🛡️ Krum vs FedAvg</button>
-                <button type="button" class="ai-chip" data-ai-prompt="Audit our current RDP privacy budget (epsilon, delta) and MIA risk">🔒 Audit DP Budget</button>
-                <button type="button" class="ai-chip" data-ai-prompt="Help me debug local FL loss issue">📉 Debug Loss</button>
+                <button type="button" class="ai-chip" data-ai-prompt="Explain the current Fairness Gap (DPD and EOD) across groups">
+                    <svg class="ui-icon" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v18"></path><path d="M5 7h14"></path></svg>
+                    Fairness Gap
+                </button>
+                <button type="button" class="ai-chip" data-ai-prompt="Compare Krum vs FedAvg when a Byzantine node sends poisoned weights">
+                    <svg class="ui-icon" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path></svg>
+                    Krum vs FedAvg
+                </button>
+                <button type="button" class="ai-chip" data-ai-prompt="Audit our current RDP privacy budget (epsilon, delta) and MIA risk">
+                    <svg class="ui-icon" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect><path d="M7 11V7a5 5 0 0 1 10 0v4"></path></svg>
+                    Audit DP Budget
+                </button>
+                <button type="button" class="ai-chip" data-ai-prompt="Help me debug local FL loss issue">
+                    <svg class="ui-icon" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"></polyline></svg>
+                    Debug Loss
+                </button>
             </div>
             <form id="aiPromptForm" style="display: flex; gap: 0.5rem;">
                 <input id="aiPromptInput" type="text" class="ai-prompt-input text-input" placeholder="Ask AI Assistant..." autocomplete="off">

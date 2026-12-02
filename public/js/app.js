@@ -8,7 +8,9 @@ import {
 } from './network.js';
 import { initChat, receiveChatMessage, renderActiveChannel } from './chat.js';
 import { initFeed, receiveFeedPost, renderFeedReset } from './feed.js';
-import { renderCodeLab, receiveCodeUpdate } from './codeLab.js';
+import { renderCodeLab, receiveCodeUpdate, initCodeLab } from './codeLab.js';
+import { createIcon } from './icons.js';
+import { clear } from './dom.js';
 import {
     initFederatedLab,
     receiveFederatedUpdate,
@@ -201,15 +203,20 @@ function initSettings() {
                 body: JSON.stringify({ host, model, prompt: 'Reply with OK.' })
             });
             const data = await res.json();
+            clear(statusDiv);
             if (!res.ok || data.error) {
-                statusDiv.textContent = `❌ ${data.error || res.statusText}`;
+                statusDiv.appendChild(createIcon('alert', 14));
+                statusDiv.appendChild(document.createTextNode(` ${data.error || res.statusText}`));
                 statusDiv.style.color = '#b91c1c';
             } else {
-                statusDiv.textContent = `✅ Connected to Ollama (${model})!`;
+                statusDiv.appendChild(createIcon('check', 14));
+                statusDiv.appendChild(document.createTextNode(` Connected to Ollama (${model})!`));
                 statusDiv.style.color = '#15803d';
             }
         } catch (err) {
-            statusDiv.textContent = `❌ Connection failed: ${err.message}`;
+            clear(statusDiv);
+            statusDiv.appendChild(createIcon('alert', 14));
+            statusDiv.appendChild(document.createTextNode(` Connection failed: ${err.message}`));
             statusDiv.style.color = '#b91c1c';
         }
     });
@@ -332,6 +339,7 @@ function bootstrap() {
     initSettings();
     initChat();
     initFeed();
+    initCodeLab();
     initCanvas();
     initFederatedLab();
     initResearchLab();

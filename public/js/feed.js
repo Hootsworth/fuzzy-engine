@@ -1,5 +1,6 @@
 import { state } from './state.js';
 import { el, clear, isSafeImageDataUrl, isSafeDownloadDataUrl } from './dom.js';
+import { createIcon } from './icons.js';
 import { sendMeshEvent } from './network.js';
 
 const MAX_ATTACHMENT_BYTES = 5 * 1024 * 1024;
@@ -35,19 +36,23 @@ function buildAttachmentNode(attachment) {
     }
 
     if (isSafeDownloadDataUrl(attachment.dataUrl)) {
-        const prefix = attachment.type === 'application/pdf' ? '📄 ' : '📎 ';
+        const iconName = attachment.type === 'application/pdf' ? 'file-text' : 'paperclip';
         return el('a', {
             className: 'attachment-chip attachment-link',
             href: attachment.dataUrl,
-            download: attachment.name,
-            textContent: `${prefix}${label} (Download)`
-        });
+            download: attachment.name
+        }, [
+            createIcon(iconName, 14),
+            `${label} (Download)`
+        ]);
     }
 
     return el('div', {
-        className: 'attachment-chip',
-        textContent: `📎 ${label}`
-    });
+        className: 'attachment-chip'
+    }, [
+        createIcon('paperclip', 14),
+        label
+    ]);
 }
 
 async function processSelectedFile(file) {

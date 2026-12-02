@@ -13,6 +13,7 @@ const {
 const { createDiscoveryService } = require('./discovery');
 const { createMeshManager } = require('./mesh');
 const { createAuditLedger } = require('./ledger');
+const { detectCompilers, executeCode } = require('./codeRunner');
 
 function constantTimeTokenMatch(expected, candidate) {
     if (typeof candidate !== 'string' || candidate.length !== expected.length) {
@@ -235,6 +236,39 @@ async function createAppServer(options = {}) {
             entries: ledger.getEntries(),
             verification: ledger.verifyChain()
         });
+    });
+
+    app.get('/api/code/languages', async (req, res) => {
+        const providedToken = req.get('X-Pixels-Token');
+        if (!constantTimeTokenMatch(sessionToken, providedToken)) {
+            return res.status(403).json({ error: 'Unauthorized local API request.' });
+        }
+        const compilers = await detectCompilers();
+        res.json(compilers);
+    });
+
+    app.post('/api/code/run', async (req, res) => {
+        const providedToken = req.get('X-Pixels-Token');
+        if (!constantTimeTokenMatch(sessionToken, providedToken)) {
+            return res.status(403).json({ error: 'Unauthorized local API request.' });
+        }
+
+        try {
+            const result = await executeCode({
+                language: req.body?.language,
+                code: req.body?.code,
+                stdin: req.body?.stdin
+            });
+            appendAudit('CODE_RUN', username || 'local', {
+                language: result.language,
+                ok: result.ok,
+                phase: result.phase,
+                exitCode: result.exitCode
+            });
+            res.json(result);
+        } catch (err) {
+            res.status(400).json({ error: err.message });
+        }
     });
 
     app.post('/api/ollama/generate', async (req, res) => {
